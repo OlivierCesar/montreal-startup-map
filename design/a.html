@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Direction A: Plan</title>
+<style>
+*{box-sizing:border-box;margin:0}body{height:100vh;display:grid;grid-template-columns:420px 1fr;font:15px/1.4 "Archivo Variable",sans-serif;color:#101820;background:#fff}
+#m{height:100vh}aside{border-right:1px solid #101820;display:flex;flex-direction:column;overflow:hidden}
+header{padding:26px 26px 20px}h1{font-size:44px;line-height:.92;font-weight:640;letter-spacing:-.035em;font-stretch:88%}
+.tog{display:grid;grid-template-columns:1fr 1.4fr;margin:22px 0 14px;border:1px solid #101820;height:44px}.tog b{display:grid;place-items:center;font-weight:560}.tog b:first-child{background:#101820;color:#fff}
+.s{border-bottom:1px solid #101820;padding:9px 0;color:#5a6670}
+.f{padding:0 26px 18px;display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.f div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #dfe4e6;font-weight:520}.f i{width:12px;height:12px;border-radius:50%}.f span{margin-left:auto;color:#5a6670;font-weight:400;font-variant-numeric:tabular-nums}
+ul{list-style:none;padding:0;border-top:1px solid #101820;overflow:hidden}li{padding:14px 26px;border-bottom:1px solid #dfe4e6;display:grid;grid-template-columns:12px 1fr;gap:12px}li i{width:12px;height:12px;border-radius:50%;margin-top:5px}li b{font-weight:620;font-size:17px;letter-spacing:-.01em}li p{color:#45525c}
+</style><body><aside><header><h1>Montréal<br>startup map</h1><div class="tog"><b>Montréal</b><b>Greater Montréal</b></div><div class="s">Search 338 organizations</div></header><div class="f"></div><ul></ul></aside><div id="m"></div>
+<script type="module">
+import '@fontsource-variable/archivo/standard.css';import {show,orgs,TYPES} from './proto.js';
+const C={startup:'#0B62D6',accelerator:'#E8590C',vc:'#0A8F5B',space:'#F2B705',lab:'#7A3FF2',support:'#101820'};
+document.querySelector('.f').innerHTML=TYPES.map(([k,l])=>`<div><i style="background:${C[k]}"></i>${l}<span>${orgs.filter(o=>o.type===k).length}</span></div>`).join('');
+document.querySelector('ul').innerHTML=orgs.filter(o=>o.round).slice(0,12).map(o=>`<li><i style="background:${C[o.type]}"></i><div><b>${o.name}</b><p>${o.about}</p></div></li>`).join('');
+show('m',{land:'#F1F3F2',block:'#E9ECEC',park:'#DDE8DC',water:'#BFD9E6',building:'#E2E6E6',minor:'#fff',rail:'#CBD2D3',street:'#fff',highway:'#D5DBDC',roadText:'#7C878D',placeText:'#3C4850',halo:'#F1F3F2',ring:'#fff'},C,'Archivo Variable');
+</script></body></html>

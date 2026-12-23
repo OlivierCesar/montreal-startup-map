@@ -4,3 +4,5 @@ refs/*
 .env*
 *.log
 NOTES.md
+dist/
+design/shots/
