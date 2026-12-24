@@ -1,3 +1,5 @@
+Review of version 1, December 23, 2026. Version 2 replaced this design; see `brand-sheet.md`.
+
 # Design review
 
 ## Two directions

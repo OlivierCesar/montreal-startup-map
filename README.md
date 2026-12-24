@@ -7,9 +7,12 @@ A map of 338 startups, accelerators, investors, shared spaces, labs and support 
 ## What you can do
 
 - Switch between **Montréal** (the island) and **Greater Montréal** (Laval, Longueuil and the South Shore, the North Shore, Vaudreuil-Dorion).
-- Filter by one or more types. The counts and the colour bar follow the area and the search.
+- Filter by one or more types. The counts follow the area and the search.
+- See where each type gathers: the colour under the tiles is stronger where organizations of one type sit close together.
+- Browse the cards under the map, or open **List view** for all of them. Sort by nearest to the middle of the map, by name or by latest round.
+- Use the light or dark theme. It follows your system until you choose.
 - Search by name, sector or street. Accents don't matter. Press `/` to jump to the search box.
-- Open an organization to see its address, website, sources and, when one was found, its latest public funding round.
+- Open an organization to see its address, website, sources and, when one was found, its latest public funding round. The card also lists neighbours in the same building and nearby.
 - Share what you see: the address bar keeps the area, filters, search and open card.
 
 The map is turned to "Montréal north", the way people in the city read it. The compass button switches to true north.
@@ -56,6 +59,7 @@ To edit it yourself, change `data/orgs.json` and run `npm run validate`.
 - Funding rounds are shown for 41 organizations, as their source reported them. No round shown means none was recorded here, not that none exists. Amounts keep the currency sign the source used.
 - An address is the one the organization publishes. For some it may be a mailing or registered address.
 - 24 links refuse automated checks and three could not be reached from the computer that ran them (La Piscine and Sharethrough). Open those by hand.
+- The letters on a tile are initials, not logos.
 - The interface is in English only. Names of organizations and places stay in French.
 - The map needs WebGL 2. Without it, the list and search still work.
 

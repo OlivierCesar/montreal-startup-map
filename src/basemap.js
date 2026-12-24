@@ -1,3 +1,4 @@
+import { cellLayers } from './cells.js';
 import hoods from './hoods.json';
 // The basemap: vector tiles that ship with the site (OpenStreetMap data, cut from the Protomaps build).
 // Three sets of tiles overlap: zoom 8-12 for the whole region, 13 for the inner region, 14 for the centre.
@@ -30,6 +31,8 @@ export function basemap(c, font) {
     add('earth', 'earth', 'fill', area, { 'fill-color': c.land });
     add('industry', 'landuse', 'fill', kind('industrial', 'commercial', 'railway', 'aerodrome', 'college', 'university', 'hospital'), { 'fill-color': c.block });
     add('park', 'landuse', 'fill', kind('park', 'cemetery', 'golf_course', 'wood', 'forest', 'nature_reserve', 'grass', 'garden', 'recreation_ground'), { 'fill-color': c.park });
+    // Under the water, so the river and the lake give the colour a clean shore.
+    if (s.id === 'base') { sources.cells = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }; layers.push(...cellLayers()); }
     add('water', 'water', 'fill', ['all', area, ['!=', ['get', 'kind'], 'swimming_pool']], { 'fill-color': c.water });
     if (s.id === 'deep') add('buildings', 'buildings', 'fill', null, { 'fill-color': c.building, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.8, 1] });
     if (s.id !== 'base') add('minor', 'roads', 'line', kind('minor_road'), { 'line-color': c.minor, 'line-width': w(13, .5, 15, 2.2, 18, 12) }, round);
