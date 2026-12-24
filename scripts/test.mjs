@@ -97,6 +97,14 @@ const mapClicks = async () => {
   const first = orgs.filter(o => o.address.startsWith('3 Place Ville Marie')).length;
   const pvm = await p.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).find(f => f.properties.label === '3 Place Ville Marie').properties.id);
   await p.mouse.click(...await at(pvm)); eq('click on a building lists it', await p.locator('#detail .row').count(), first); await settle(p);
+  await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready); await settle(p);
+  const [gx, gy, gn] = await p.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).sort((a, b) => b.properties.n - a.properties.n)[0], q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y, f.properties.n]; });
+  await p.mouse.move(gx, gy); await p.waitForSelector('#tip.on.many'); eq('popup over a group lists everyone in it', await p.locator('#tip .row').count(), gn);
+  const box = await p.locator('#tip').boundingBox(); yes('the popup stays on the screen', box.x >= 0 && box.x + box.width <= 1440 && box.y > 76 && box.y + box.height < 745);
+  await p.mouse.move(box.x > gx ? box.x + 60 : box.x + box.width - 60, gy, { steps: 6 }); await p.waitForTimeout(500); eq('the popup stays while the mouse is in it', await p.locator('#tip.on').count(), 1);
+  const zoom0 = await p.evaluate(() => window.__map.getZoom()); await p.mouse.wheel(0, 900); await p.waitForFunction(() => document.querySelector('#tip').scrollTop > 100); eq('the wheel scrolls the list, not the map', await p.evaluate(() => window.__map.getZoom()), zoom0);
+  const pick = p.locator('#tip .row').nth(40), picked = await pick.locator('.name').textContent(); await pick.click(); eq('a name in the popup opens its card', await p.locator('#detail h2').textContent(), picked); eq('and the popup closes', await p.locator('#tip.on').count(), 0);
+  await p.keyboard.press('Escape'); await settle(p); await p.mouse.move(700, 850);
   await p.goto(base + '?area=greater'); await p.waitForFunction(() => document.documentElement.dataset.ready);
   const c = await p.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).sort((a, b) => b.properties.n - a.properties.n)[0]; const q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y]; });
   const z = await p.evaluate(() => window.__map.getZoom()); await p.mouse.click(...c); await p.waitForFunction(z => window.__map.getZoom() > z + .5, z); passed++; await settle(p);

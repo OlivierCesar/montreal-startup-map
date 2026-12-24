@@ -8,6 +8,7 @@ A map of 401 startups, accelerators, investors, shared spaces, labs and support 
 
 - Switch between **Montréal** (the island) and **Greater Montréal** (Laval, Longueuil and the South Shore, the North Shore, Vaudreuil-Dorion).
 - Filter by one or more types. The counts follow the area and the search.
+- Point at a group to list everyone in it with their logos. Click a name to open it.
 - See where each type gathers: the colour under the tiles is stronger where organizations of one type sit close together.
 - Browse the cards under the map, or open **List view** for all of them. Sort by nearest to the middle of the map, by name or by latest round.
 - Use the light or dark theme. It follows your system until you choose.

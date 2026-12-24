@@ -194,11 +194,13 @@ function close() { state.org = state.place = null; update({ push: true }); }
 const step = d => { const o = shown[shown.findIndex(o => o.id === state.org) + d]; if (o) openOrg(o.id); };
 
 /* What the popup over a tile says */
-function describe(p) {
+function describe(p, places) {
   const hint = t => make('p', { className: 'hint', textContent: t });
   if (p.n === 1) { const o = byId.get(p.id); return [make('b', { textContent: o.name }), hint(meta(o)), make('p', { textContent: o.about })]; }
-  const mix = make('ul', {}, ...TYPES.filter((t, i) => p[`t${i}`]).map(t => tint(make('li', { className: 'dot', textContent: t.label }, make('span', { textContent: p[`t${TYPES.indexOf(t)}`] })), t)));
-  return [make('b', { textContent: p.cluster ? `${p.n} organizations` : p.label }), mix, hint(p.cluster ? 'Click to zoom in' : `${p.n} organizations. Click to list them`)];
+  // Everyone in the group, type by type, with a small logo each.
+  const at = new Set(places), inside = shown.filter(o => at.has(o.place)).sort((a, b) => typeOf[a.type].i - typeOf[b.type].i || collator.compare(a.name, b.name));
+  const all = TYPES.flatMap(t => { const some = inside.filter(o => o.type === t.id); return some.length ? [tint(make('p', { className: 'dot', textContent: t.label }, make('span', { textContent: some.length })), t), make('ul', {}, ...some.map(o => { const r = row(o); r.tabIndex = -1; r.title = o.name; r.lastChild.remove(); return make('li', {}, r); }))] : []; });
+  return [make('header', {}, make('b', { textContent: p.cluster ? `${p.n} organizations` : p.label }), hint(p.cluster ? 'Click the group to zoom in' : `${p.n} organizations in one building`)), ...all];
 }
 
 /* Events */

@@ -63,8 +63,11 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   const near = (f, e) => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - e.point.x, p.y - e.point.y); };
   const hit = e => map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: ['focus', 'orgs', 'names'] }).sort((a, b) => near(a, e) - near(b, e))[0];
   const tip = document.getElementById('tip');
-  const hide = () => { tip.classList.remove('on'); tipFor = null; };
-  let tipFor = null;
+  let tipFor = null, closing, opening;
+  const hide = () => { clearTimeout(closing); clearTimeout(opening); closing = null; tip.classList.remove('on'); tipFor = null; };
+  // A group's popup is a list you can move into, so it waits a moment before it closes.
+  const leave = () => { if (!tip.classList.contains('many') || !tip.classList.contains('on')) hide(); else closing ??= setTimeout(hide, 260); };
+  const stay = () => { clearTimeout(closing); closing = null; };
   map.on('click', async e => {
     const f = hit(e); if (!f) return;
     hide();
@@ -75,19 +78,33 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     } else if (p.n > 1) onPlace(p.place); else onOrg(p.id);
   });
   if (matchMedia('(hover: hover)').matches) {
+    const show = async (p, coordinates, key) => {
+      const places = p.cluster ? (await map.getSource('orgs').getClusterLeaves(p.cluster_id, Infinity, 0).catch(() => [])).map(f => f.properties.place) : [p.place];
+      if (key !== tipFor || map.isMoving()) return;
+      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) / 2, b = pad(), H = el.clientHeight;
+      tip.classList.toggle('many', many); tip.style.maxHeight = many ? `${Math.min(400, H - b.top - b.bottom + 20)}px` : ''; tip.replaceChildren(...describe(p, places));
+      const free = [at.x - gap - 4, el.clientWidth - b.right - 14 - at.x - gap], right = free[1] >= 380 || free[1] >= free[0], wide = Math.max(220, Math.min(380, free[+right]));
+      tip.style.width = many ? wide + 'px' : ''; tip.classList.toggle('slim', many && wide < 320);
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      if (many) { // Beside the group, on the side with room, and clear of the bars.
+        const y = Math.max(b.top - 14, Math.min(H - b.bottom + 6 - h, at.y - h / 2));
+        tip.dataset.side = right ? 'right' : 'left'; tip.style.translate = `${right ? at.x + gap - 4 : Math.max(8, at.x - gap + 4 - w)}px ${y}px`;
+      } else {
+        const below = at.y - gap - h < b.top - 30, half = w / 2 + 12, x = Math.max(half, Math.min(el.clientWidth - half, at.x));
+        tip.dataset.side = below ? 'below' : 'above';
+        tip.style.translate = `calc(${x}px - 50%) ${below ? at.y + gap + 'px' : `calc(${at.y - gap}px - 100%)`}`;
+      }
+      tip.scrollTop = 0; tip.classList.add('on');
+    };
     map.on('mousemove', e => {
       const f = hit(e); map.getCanvas().style.cursor = f ? 'pointer' : '';
-      if (!f) return hide();
+      if (!f) return leave();
       const p = f.properties, key = p.cluster ? 'c' + p.cluster_id : p.place + p.n;
-      if (key === tipFor) return;
-      tipFor = key; tip.replaceChildren(...describe(p));
-      const at = map.project(f.geometry.coordinates), gap = 12 + sizeOf(p.n) / 2, below = at.y - gap - tip.offsetHeight < pad().top - 30;
-      const half = tip.offsetWidth / 2 + 12, x = Math.max(half, Math.min(el.clientWidth - half, at.x));
-      tip.dataset.side = below ? 'below' : 'above';
-      tip.style.translate = `calc(${x}px - 50%) ${below ? at.y + gap + 'px' : `calc(${at.y - gap}px - 100%)`}`;
-      tip.classList.add('on');
+      if (key === tipFor) return stay();
+      hide(); tipFor = key; opening = setTimeout(show, p.n > 1 ? 80 : 0, p, f.geometry.coordinates, key);
     });
-    map.on('mouseout', hide); map.on('movestart', hide);
+    tip.addEventListener('mouseenter', stay); tip.addEventListener('mouseleave', leave); tip.addEventListener('click', hide);
+    map.on('mouseout', leave); map.on('movestart', hide);
   }
   map.on('moveend', e => onMove(!!e.originalEvent));
 
