@@ -132,7 +132,11 @@ const phone = async () => {
     const p = await open('', { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     eq(`${w}px: no sideways scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     yes(`${w}px: touch targets are 40px or more`, await p.evaluate(() => [...document.querySelectorAll('#types button, #area label, #tools button, #bar button')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 40)));
-    yes(`${w}px: filters do not overlap`, await p.evaluate(() => { const r = [...document.querySelectorAll('#area, .chip, #order')].map(e => e.getBoundingClientRect()); return r.every((a, i) => !i || a.left >= r[i - 1].right); }));
+    yes(`${w}px: filters do not overlap`, await p.evaluate(() => { const r = [...document.querySelectorAll('#area, #more')].map(e => e.getBoundingClientRect()); return r[1].left >= r[0].right && r[1].right <= innerWidth - 10; }));
+    await p.locator('#more').tap(); await p.waitForTimeout(250); const box = await p.locator('#panel').boundingBox(); yes(`${w}px: every toggle fits in the panel`, box.x >= 0 && box.x + box.width <= w && box.y + box.height <= h && await p.evaluate(() => { const e = document.querySelector('#panel'), all = [...e.querySelectorAll('.chip, #order')]; return all.length === 8 && e.scrollHeight <= e.clientHeight + 1 && all.every(c => c.scrollWidth <= c.clientWidth + 1 && c.offsetHeight >= 44); }));
+    await p.locator('.chip[data-type=vc]').tap(); await p.locator('.chip[data-type=lab]').tap(); eq(`${w}px: two toggles, one visit`, [await count(p), await p.locator('#more b').textContent()], [island.filter(o => ['vc', 'lab'].includes(o.type)).length, '2']); yes(`${w}px: the button still fits`, await p.evaluate(() => document.querySelector('#more').getBoundingClientRect().right <= innerWidth - 10));
+    await p.locator('#sort').selectOption('name'); yes(`${w}px: sort works there too`, params(p).includes('sort=name')); await p.locator('#sort').selectOption('near');
+    await p.touchscreen.tap(40, box.y + box.height + 25); await p.waitForTimeout(250); eq(`${w}px: a tap outside closes it`, await p.locator('#panel').isVisible(), false); if (await p.locator('#detail').isVisible()) await p.locator('#close').tap(); await p.locator('#clear').tap();
     yes(`${w}px: the bar fits`, await p.evaluate(() => document.querySelector('#bar').getBoundingClientRect().right <= innerWidth - 10));
     yes(`${w}px: the count stays on one line`, await p.locator('#count').evaluate(e => e.getBoundingClientRect().height <= 42));
     const topOf = s => p.locator(s).evaluate(e => e.getBoundingClientRect().top), still = (s, y) => p.waitForFunction(([s, y]) => Math.abs(document.querySelector(s).getBoundingClientRect().top - y) < 2, [s, y], { timeout: 5000 }).catch(async () => { throw new Error(`${w}px: ${s} expected at ${y}, is at ${await topOf(s)}`); });
@@ -196,14 +200,14 @@ const center = async () => Promise.all([[1440, 900], [1024, 700], [390, 844]].fl
 // Dragging the window narrower: the type buttons shrink and stay whole, and the area switch keeps its distance from the edge.
 const resize = async () => {
   const p = await open('?area=greater'), bad = [], gap = new Set(), high = new Set();
-  for (let width = 1500; width >= 640; width -= 10) {
+  for (let width = 1500; width >= 320; width -= 10) {
     await p.setViewportSize({ width, height: 860 });
     const r = await p.evaluate(() => { const box = e => e.getBoundingClientRect(), $ = s => document.querySelector(s), row = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(box), clear = l => l.every((a, i) => !i || a.left >= l[i - 1].right + 3);
-      const t = $('#types'); return { chips: t.scrollWidth <= t.clientWidth + 1, clear: clear(row('.chip, #order')), bar: clear(row('#bar > *')), search: box($('#find')).width, edge: Math.round(innerWidth - box($('#area')).right), high: box($('.chip')).height, page: document.documentElement.scrollWidth <= innerWidth, icons: Math.round(innerWidth - box($('#info')).right) }; });
-    if (!((width < 760 || r.chips) && r.clear && r.bar && r.page && r.search >= 190 && r.icons < 30)) bad.push([width, r]);
+      const t = $('#types'); return { row: clear(row('#area, #more')) && box($('#more')).right <= innerWidth - 10, chips: t.scrollWidth <= t.clientWidth + 1, clear: clear(row('.chip, #order')), bar: clear(row('#bar > *')), search: box($('#find')).width, edge: Math.round(innerWidth - box($('#area')).right), high: box($('.chip')).height, page: document.documentElement.scrollWidth <= innerWidth, icons: Math.round(innerWidth - box($('#info')).right) }; });
+    if (!((width < 760 ? r.row : r.chips && r.clear) && r.bar && r.page && r.search >= (width < 380 ? 130 : 180) && r.icons < 30)) bad.push([width, r]);
     if (width >= 760) gap.add(r.edge); high.add(Math.round(r.high));
   }
-  eq('640 to 1500px: every type button is whole, nothing overlaps', bad, []); eq('the area switch never jumps', gap.size, 1); yes('the buttons get smaller step by step', high.size >= 4);
+  eq('320 to 1500px: nothing is cut off, nothing overlaps', bad, []); eq('the area switch never jumps', gap.size, 1); yes('the buttons get smaller step by step', high.size >= 4);
   await p.context().close();
 };
 // Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches single buildings in two or three steps.

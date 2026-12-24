@@ -8,7 +8,7 @@ import { theme, setTheme, onSystemTheme } from './theme.js';
 
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
-const phone = matchMedia('(max-width: 759px)'), roomy = matchMedia('(min-width: 640px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 759px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const collator = new Intl.Collator('fr-CA', { sensitivity: 'base', numeric: true });
 const sorted = [...orgs].sort((a, b) => collator.compare(a.name, b.name));
 const tint = (e, t) => { e.style.setProperty('--c', t.color); e.style.setProperty('--k', t.ink); return e; };
@@ -106,6 +106,7 @@ function update({ push = false, camera = false } = {}) {
   $('count').replaceChildren(`${shown.length.toLocaleString('en-CA')} ${one ? (shown.length === 1 ? one.short : one.many).toLowerCase() : shown.length === 1 ? 'organization' : 'organizations'}`, make('small', { textContent: ` · ${LABEL[state.sort]}` }));
   $('clear').hidden = !state.types.size && !state.q && !state.by;
   $('sort').value = state.sort;
+  const on = state.types.size, badge = $('more').querySelector('b'); badge.textContent = on; badge.hidden = !on; $('more').setAttribute('aria-label', on ? `Filters, ${on} on` : 'Filters');
   document.querySelector(`#area input[value=${state.area}]`).checked = true;
   const words = state.by ? state.by.label : state.q; if ($('q').value.trim() !== words) $('q').value = words;
   const beyond = found.filter(o => !inArea(o) && (!state.types.size || state.types.has(o.type))).length;
@@ -226,6 +227,12 @@ function describe(p, places) {
   return [make('header', {}, make('b', { textContent: p.cluster ? `${p.n} organizations` : p.label }), hint(p.cluster ? 'Click the group to zoom in' : `${p.n} organizations in one building`)), ...all];
 }
 
+/* On a phone the type buttons and the sort live in a panel under one button. It stays open, so several can be picked. */
+function panel(on) { $('panel').classList.toggle('on', on); $('more').setAttribute('aria-expanded', on); }
+$('more').onclick = () => panel(!$('panel').classList.contains('on'));
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#panel, #more')) panel(false); }, true);
+$('panel').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#panel, #more')) panel(false); });
+
 /* Suggestions under the search box, in three groups */
 const ICONS = { sector: 'M3.5 10.6V4.5a1 1 0 0 1 1-1h6.1l6 6a1 1 0 0 1 0 1.4l-5.7 5.7a1 1 0 0 1-1.4 0zM7.2 7.2v.1', street: 'M7 3 4 17M13 3l3 14M10 4v2M10 9v2M10 14v2' };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
@@ -300,6 +307,7 @@ addEventListener('keydown', e => {
   if ($('about').open) return;
   const at = document.activeElement, typingIn = /INPUT|TEXTAREA|SELECT/.test(at.tagName);
   if (at === $('q') && hintKey(e)) return;
+  if (e.key === 'Escape' && $('panel').classList.contains('on')) { panel(false); $('more').focus(); return; }
   if (e.key === 'Escape') { if (current) close(); else if (at === $('q') && $('q').value) { clearTimeout(typing); $('q').value = state.q = ''; state.by = null; update(); } else if (state.list) setList(false); }
   else if (e.key === '/' && !typingIn && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('q').focus(); }
   else if (/^Arrow/.test(e.key) && (at.matches('.row') || (at === $('q') && e.key === 'ArrowDown'))) {
@@ -347,9 +355,9 @@ const under = () => $('top').getBoundingClientRect().bottom + 8;
 const dockSheet = makeSheet($('dock'), [$('dock').querySelector('.grip'), $('status')], () => ({ full: under(), peek: innerHeight - 228, low: innerHeight - LOW }), ['full', 'peek', 'low'], to => { setList(to === 'full'); if (to !== 'full') setFold(to === 'low'); });
 const detailSheet = makeSheet($('detail'), [$('detail').querySelector('.grip'), $('head')], () => ({ full: 12, half: Math.round(innerHeight * .46), gone: innerHeight }), ['full', 'half', 'gone'], to => { if (to === 'gone') setTimeout(close, still.matches ? 0 : 260); });
 function fit() {
-  // The area switch sits in the bar on a wide screen and first in the scrolling row on a phone.
-  const home = roomy.matches ? $('bar') : $('filters');
-  if ($('area').parentElement !== home) roomy.matches ? $('theme').before($('area')) : home.prepend($('area'));
+  // The area switch sits in the bar on a wide screen and beside the Filters button on a phone.
+  const home = phone.matches ? $('filters') : $('bar');
+  if ($('area').parentElement !== home) { phone.matches ? home.prepend($('area')) : $('theme').before($('area')); panel(false); }
   if (phone.matches) { dockSheet.to(state.list ? 'full' : rest()); if (current) detailSheet.to(detailSheet.at === 'gone' ? 'half' : detailSheet.at); }
   pages();
 }

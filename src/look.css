@@ -106,6 +106,10 @@
     #find { box-shadow: none; } #filters #area, #filters #area::before { border-radius: 8px; } #filters #area::before { border-radius: 5px; } #view, #clear, .list #view { border-radius: 8px; }
     .org { box-shadow: inset 0 0 0 1px var(--line); } .org.sel { box-shadow: inset 0 0 0 1px var(--ink); } .mark { width: 32px; } .fold:not(.list) { --dock: 78px; } .list #fold { display: none; } #fold { width: 40px; height: 40px; margin: 0 -8px 0 -6px; } #status:has(#clear:not([hidden])) #count small { display: none; } #find { position: static; } #bar { position: relative; } #hints { left: 0; right: 0; width: auto; } .hint-row { min-height: 44px; } h2 { font-size: 30px; }
   }
+  @media (max-width: 759px) {
+    #more, #types .chip, #order { border-radius: 8px; } #types .chip[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--ink); }
+    #panel { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 16px 32px -16px rgb(20 20 19 / .28); }
+  }
   @media (hover: hover) and (pointer: fine) {
     .org:not(.sel):hover { box-shadow: 0 0 0 1px var(--ink); } body:not(.list) .org:not(.sel):hover { box-shadow: none; background: var(--peach); }
     .org { transition: background .2s ease, box-shadow .2s ease; } .site:hover { text-decoration-color: var(--ink) !important; }

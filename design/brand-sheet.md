@@ -17,7 +17,7 @@
 | Groups | A click goes deep: single buildings in two clicks from Montréal, three from Greater Montréal |
 | Search | Suggestions in three groups: names, sectors, streets. Peach behind the letters that match. The only soft shadow, because the box floats over everything |
 | Bottom bar | Folds down to its first line, and stays the way you left it |
-| Narrow windows | Type buttons, title and area switch shrink step by step from 1180 to 880 px. Counts hide under 890 px. Only the search box stretches |
+| Narrow windows | Type buttons, title and area switch shrink step by step from 1180 to 880 px. Counts hide under 890 px. Only the search box stretches. Under 760 px, one Filters button opens a panel with every type and the sort; a badge says how many are on |
 | Motion | Calm: the camera glides. None with reduced motion |
 
 It mixes Anthropic (parchment, serif, flat), Vercel (mono labels) and Notion (the peach mark). The layout comes from [London Startup Map](https://londonstartupmap.com/). The other two versions, Grid and Scrapbook, are in commit `f1dc9b8`.
