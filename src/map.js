@@ -11,6 +11,9 @@ import { orgs, TYPES, typeOf } from './data.js';
 export const CITY_NORTH = -56;
 const ISLAND = [[-73.655, 45.470], [-73.535, 45.555]], PINNED = orgs.filter(o => o.place).map(o => [o.lng, o.lat]);
 const FONT = 'Geist Variable', PLACES = 'Plate Serif';
+// An organization that stands alone gets a smaller pin as you zoom out, so it does not outweigh the ones inside a group.
+const FAR = 9.5, NEAR = 13.2, SMALL = .6;
+export const loneSize = z => SMALL + (1 - SMALL) * Math.min(1, Math.max(0, (z - FAR) / (NEAR - FAR)));
 const RATIO = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
 
 export async function createMap(el, { onOrg, onPlace, onMove, describe, view, area, pad, theme }) {
@@ -63,8 +66,8 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     'text-variable-anchor-offset': ['step', ['get', 'n'], around(1.6), 2, around(2.5), 6, around(2.7), 20, around(3)] };
   const paint = c => ({ 'text-color': c.label, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.8 });
   const own = t => [
-    { id: 'names', type: 'symbol', source: 'orgs', minzoom: 13.2, filter: ['!', ['has', 'point_count']], layout: text, paint: paint(MAPS[t]) },
-    { id: 'orgs', type: 'symbol', source: 'orgs', layout: { 'icon-image': tileId(t), 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
+    { id: 'names', type: 'symbol', source: 'orgs', minzoom: NEAR, filter: ['!', ['has', 'point_count']], layout: text, paint: paint(MAPS[t]) },
+    { id: 'orgs', type: 'symbol', source: 'orgs', layout: { 'icon-image': tileId(t), 'icon-size': ['interpolate', ['linear'], ['zoom'], FAR, ['case', ['==', ['get', 'n'], 1], SMALL, 1], NEAR, 1], 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
     // The chosen organization is drawn again on top, so it stays visible even inside a cluster.
     { id: 'focus', type: 'symbol', source: 'focus', layout: { 'icon-image': tileId(t, 'f'), 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
     { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#FAF9F5' } },
@@ -74,7 +77,9 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   let types = new Set(), look = theme;
   const lit = id => !types.size || types.has(id);
   const near = (f, e) => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - e.point.x, p.y - e.point.y); };
-  const hit = e => map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: ['focus', 'orgs', 'names'] }).sort((a, b) => near(a, e) - near(b, e))[0];
+  const under = (e, d) => map.queryRenderedFeatures([[e.point.x - d, e.point.y - d], [e.point.x + d, e.point.y + d]], { layers: ['focus', 'orgs', 'names'] }).sort((a, b) => near(a, e) - near(b, e))[0];
+  // A small pin stays as easy to hit as a full one: what is right under the pointer first, then a little around it.
+  const hit = e => under(e, 4) || under(e, 4 + sizeOf(1) * (1 - loneSize(map.getZoom())) / 2);
   const tip = document.getElementById('tip');
   let tipFor = null, closing, opening;
   const hide = () => { clearTimeout(closing); clearTimeout(opening); closing = null; tip.classList.remove('on'); tipFor = null; };
@@ -94,7 +99,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     const show = async (p, coordinates, key) => {
       const places = p.cluster ? (await map.getSource('orgs').getClusterLeaves(p.cluster_id, Infinity, 0).catch(() => [])).map(f => f.properties.place) : [p.place];
       if (key !== tipFor || map.isMoving()) return;
-      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) / 2, b = pad(), H = el.clientHeight;
+      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) * (many ? 1 : loneSize(map.getZoom())) / 2, b = pad(), H = el.clientHeight;
       tip.classList.toggle('many', many); tip.style.maxHeight = many ? `${Math.min(400, H - b.top - b.bottom + 20)}px` : ''; tip.replaceChildren(...describe(p, places));
       const free = [at.x - gap - 4, el.clientWidth - b.right - 14 - at.x - gap], right = free[1] >= 380 || free[1] >= free[0], wide = Math.max(220, Math.min(380, free[+right]));
       tip.style.width = many ? wide + 'px' : ''; tip.classList.toggle('slim', many && wide < 320);

@@ -186,6 +186,23 @@ const bar = async () => {
   await f.locator('#fold').click(); await rest(); eq('and opens again', await top(), 224); yes('the map makes room', Math.abs(await zoom() - z) < .01); await f.context().close();
 };
 // After moving around, one button goes back to the view the area opens with.
+// A pin that stands alone shrinks as you zoom out, a group does not, and the small pin is still as easy to hit.
+const pins = async () => {
+  const p = await open('?area=greater'); await settle(p); await p.waitForTimeout(1500);
+  // The width a feature is drawn at: walk outwards from its centre until it is no longer there.
+  const widths = () => p.evaluate(() => { const m = window.__map, all = m.queryRenderedFeatures({ layers: ['orgs'] }), out = { zoom: m.getZoom(), lone: [], group: [] };
+    for (const f of all) { const c = m.project(f.geometry.coordinates), id = f.properties.id ?? f.properties.cluster_id; let d = 0; while (d < 60 && m.queryRenderedFeatures([c.x + d, c.y], { layers: ['orgs'] }).some(g => (g.properties.id ?? g.properties.cluster_id) === id)) d += .5; if (d) out[f.properties.n === 1 ? 'lone' : 'group'].push([d * 2, c.x, c.y, f.properties.id, f.properties.n]); } return out; });
+  const mid = l => l.map(v => v[0]).sort((a, b) => a - b)[l.length >> 1], far = await widths();
+  yes(`${far.lone.length} lone and ${far.group.length} groups in the widest view`, far.lone.length && far.group.length > 3);
+  await p.evaluate(() => window.__map.jumpTo({ center: [-73.6, 45.52], zoom: 11.5 })); await p.waitForTimeout(800); const half = await widths();
+  await p.evaluate(() => window.__map.jumpTo({ center: [-73.57, 45.50], zoom: 14.5 })); await p.waitForTimeout(800); const near = await widths();
+  const [a, b, c] = [far, half, near].map(v => mid(v.lone)); yes(`a lone pin grows as you zoom in (${a}, ${b}, ${c})`, a < b && b < c && a / c < .75);
+  yes('groups keep their size', Math.min(...far.group.map(v => v[0])) >= Math.min(...near.group.map(v => v[0])) - 1);
+  await p.evaluate(() => window.__map.jumpTo({ center: [-73.6, 45.52], zoom: 11.5 })); await p.waitForTimeout(800); const again = await widths();
+  const free = again.lone.find(([, x, y, id]) => x > 480 && x < 1300 && y > 150 && y < 700 && again.lone.concat(again.group).every(o => o[3] === id && o[4] === 1 || Math.hypot(o[1] - x, o[2] - y) > 70));
+  yes('there is a pin with room around it', free); await p.mouse.click(free[1] + free[0] / 2 + 3, free[2]); await p.waitForFunction(() => location.search.includes('org=')); eq('a click just beside a small pin opens it', new URLSearchParams(params(p)).get('org'), free[3]);
+  await p.context().close();
+};
 const center = async () => Promise.all([[1440, 900], [1024, 700], [390, 844]].flatMap(([width, height]) => ['', '?area=greater'].map(async q => {
   const n = `${width}px${q} center`, touch = width < 500, p = await open(q, { viewport: { width, height }, isMobile: touch, hasTouch: touch }), b = p.locator('#center');
   const cam = () => p.evaluate(() => { const m = window.__map, c = m.getCenter(); return [c.lng, c.lat, m.getZoom(), m.getBearing()]; }), off = () => b.getAttribute('aria-disabled');
@@ -236,7 +253,7 @@ const wide = async () => {
   }));
 };
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, suggest, bar, center, resize, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
+const groups = { desktop, themes, suggest, bar, pins, center, resize, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
