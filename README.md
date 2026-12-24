@@ -1,6 +1,8 @@
 # Montréal startup map
 
-A map of 401 startups, accelerators, investors, shared spaces, labs and support organizations in and around Montréal. Every entry links to the public page it came from.
+**[Open the map](https://montrealstartupmap.vercel.app)**
+
+A map of 448 startups, big tech companies, accelerators, investors, shared spaces, labs and support organizations in and around Montréal. Every entry links to the public page it came from.
 
 ![The map on a desktop screen](docs/screenshot.png)
 
@@ -29,7 +31,9 @@ You don't need an account or an API key.
 
 ## Put it online
 
-In the repository settings, open **Pages** and set the source to **GitHub Actions**. Each push to `main` then checks the data, builds the site and publishes it.
+Import the repository in [Vercel](https://vercel.com). `vercel.json` holds the settings. Each push to `main` then checks the data, builds the site and publishes it. If the data check fails, the last good version stays online.
+
+The old GitHub Pages address sends visitors to the Vercel one, with their filters and open card. That page is `redirect/index.html`.
 
 ## Correct or add an organization
 
@@ -55,13 +59,14 @@ To edit it yourself, change `data/orgs.json` and run `npm run validate`. For a n
 
 ## Limits
 
-- This is a snapshot from December 23, 2026. Companies move, close and raise money after that date.
+- This is a snapshot from December 24, 2026. Companies move, close and raise money after that date.
+- **Big tech** means large technology companies with a team in the region, whether or not they started here. Large companies that grew up here as startups, such as Lightspeed and Nuvei, are under **Startups**.
 - It isn't complete. Being absent says nothing about an organization.
-- For 25 organizations, only a city was found. They are in the list, marked as having no pin.
+- For 29 organizations, only a city was found. They are in the list, marked as having no pin.
 - Funding rounds are shown for 41 organizations, as their source reported them. No round shown means none was recorded here, not that none exists. Amounts keep the currency sign the source used.
 - An address is the one the organization publishes. For some it may be a mailing or registered address.
-- 25 links refuse automated checks and three could not be reached from the computer that ran them (La Piscine and Sharethrough). Open those by hand.
-- Logos come from each organization's own website, or for 10 sites that could not be read directly, from Google's copy of the site icon. Sharethrough has letters instead, because its site could not be reached.
+- About 35 links refuse automated checks, and a few could not be reached from the computer that ran them (Sharethrough, Calcul Québec's contact page, Samsung's list of labs). Open those by hand.
+- Logos come from each organization's own website, or for sites that could not be read directly, from Google's copy of the site icon (13) or Wikimedia Commons (7). Sharethrough has letters instead, because its site could not be reached.
 - The interface is in English only. Names of organizations and places stay in French.
 - The map needs WebGL 2. Without it, the list and search still work.
 

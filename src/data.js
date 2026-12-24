@@ -5,6 +5,7 @@ export const logoUrl = id => new URL(`logos/${id}.webp`, document.baseURI).href;
 export const REPO = 'https://github.com/OlivierCesar/montreal-startup-map';
 export const TYPES = [
   { id: 'startup', short: 'Startup', many: 'Startups', label: 'Startups', one: 'Startup or scale-up', color: '#2F5D8C', ink: '#fff' },
+  { id: 'company', short: 'Big tech', many: 'Tech companies', label: 'Big tech', one: 'Large technology company', color: '#2A8480', ink: '#fff' },
   { id: 'accelerator', short: 'Accelerator', many: 'Accelerators', label: 'Accelerators', one: 'Accelerator or incubator', color: '#8C5A2E', ink: '#fff' },
   { id: 'vc', short: 'Investor', many: 'Investors', label: 'Investors', one: 'Venture capital or investor', color: '#5B7A3A', ink: '#fff' },
   { id: 'space', short: 'Space', many: 'Spaces', label: 'Spaces', one: 'Coworking or shared space', color: '#DBA531', ink: '#141413' },

@@ -1,8 +1,8 @@
 // Checks data/orgs.json. `node scripts/validate.mjs` for schema, duplicates and coordinates; add --links to test every URL.
 import fs from 'node:fs';
 const orgs = JSON.parse(fs.readFileSync('data/orgs.json', 'utf8'));
-const TYPES = ['startup', 'accelerator', 'vc', 'space', 'lab', 'support'];
-const ISLAND = ['Montréal', 'Westmount', 'Kirkland', 'Pointe-Claire'];
+const TYPES = ['startup', 'company', 'accelerator', 'vc', 'space', 'lab', 'support'];
+const ISLAND = ['Montréal', 'Westmount', 'Kirkland', 'Dorval', 'Sainte-Anne-de-Bellevue', 'Pointe-Claire'];
 const GREATER = ['Laval', 'Longueuil', 'Brossard', 'Boucherville', 'Varennes', 'Saint-Lambert', 'Saint-Bruno-de-Montarville', 'Terrebonne', 'Boisbriand', 'Blainville', 'Saint-Jérôme', 'Repentigny', 'Vaudreuil-Dorion', "L'Assomption"];
 // Postal areas: H1-H5, H8, H9 are the island; H7 is Laval; J is the rest of the region.
 const POSTAL = { Laval: /^H7/, montreal: /^H[1-689]/, greater: /^(H7|J[3-7])/ };
@@ -20,7 +20,7 @@ for (const o of orgs) {
   if (!TYPES.includes(o.type)) bad(o, `type ${o.type}`);
   if (!o.about || o.about.length > 110 || !o.about.endsWith('.')) bad(o, 'about: one sentence, 110 characters at most');
   if (/\d/.test((o.about || '').replace(/\b(3D|5G|District 3)\b/g, ''))) bad(o, 'about: no numbers');
-  if (o.type === 'startup' && !o.sector) bad(o, 'startup without sector');
+  if (['startup', 'company'].includes(o.type) && !o.sector) bad(o, 'company without sector');
   if (!/^https:\/\//.test(o.website)) bad(o, 'website');
   if (!o.sources.length || o.sources.some(s => !/^https:\/\//.test(s))) bad(o, 'needs a source URL');
   if (!/^\d{4}-\d\d-\d\d$/.test(o.checked)) bad(o, 'checked date');

@@ -34,7 +34,7 @@ const desktop = async () => {
   yes('camera glides to Greater Montréal', await p.evaluate(() => window.__map.isMoving())); await settle(p);
   eq('Greater Montréal shows all', await count(p), orgs.length); yes('zoomed out', await p.evaluate(() => window.__map.getZoom()) < z - .8);
   yes('area is in the address', params(p).includes('area=greater'));
-  for (const t of ['startup', 'accelerator', 'vc', 'space', 'lab', 'support']) {
+  for (const t of ['startup', 'company', 'accelerator', 'vc', 'space', 'lab', 'support']) {
     const all = orgs.filter(o => o.type === t), chip = p.locator(`.chip[data-type=${t}]`);
     eq(`${t}: live count`, parseInt(await chip.locator('.n').textContent()), all.length);
     await chip.click(); eq(`${t}: list`, await count(p), all.length); eq(`${t}: pins`, await drawn(p), all.filter(o => o.lat).length); eq(`${t}: pressed`, await chip.getAttribute('aria-pressed'), 'true');
@@ -78,7 +78,7 @@ const themes = async () => {
   await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready); eq('the choice is remembered', await look(), 'dark');
   eq('the GitHub icon opens the repo', await p.locator('#code').evaluate(e => [e.href, e.target]), ['https://github.com/OlivierCesar/montreal-startup-map', '_blank']); await p.context().close();
   const d = await open('', { colorScheme: 'dark' }); eq('follows the system: dark', await d.evaluate(() => document.documentElement.dataset.theme), 'dark');
-  const lit = () => d.evaluate(() => [0, 2].map(i => window.__map.getPaintProperty(`cell-1-${i}-2`, 'fill-opacity')[4] > 0)); eq('colour shows for every type', await lit(), [true, true]);
+  const lit = () => d.evaluate(() => [0, 3].map(i => window.__map.getPaintProperty(`cell-1-${i}-2`, 'fill-opacity')[4] > 0)); eq('colour shows for every type', await lit(), [true, true]);
   await d.locator('.chip[data-type=vc]').click(); eq('and follows the type filter', await lit(), [false, true]); await d.context().close();
 };
 const mapClicks = async () => {
@@ -133,7 +133,7 @@ const phone = async () => {
     eq(`${w}px: no sideways scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     yes(`${w}px: touch targets are 40px or more`, await p.evaluate(() => [...document.querySelectorAll('#types button, #area label, #tools button, #bar button, #code')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 40)));
     yes(`${w}px: filters do not overlap`, await p.evaluate(() => { const r = [...document.querySelectorAll('#area, #more')].map(e => e.getBoundingClientRect()); return r[1].left >= r[0].right && r[1].right <= innerWidth - 10; }));
-    await p.locator('#more').tap(); await p.waitForTimeout(250); const box = await p.locator('#panel').boundingBox(); yes(`${w}px: every toggle fits in the panel`, box.x >= 0 && box.x + box.width <= w && box.y + box.height <= h && await p.evaluate(() => { const e = document.querySelector('#panel'), all = [...e.querySelectorAll('.chip, #order')]; return all.length === 8 && e.scrollHeight <= e.clientHeight + 1 && all.every(c => c.scrollWidth <= c.clientWidth + 1 && c.offsetHeight >= 44); }));
+    await p.locator('#more').tap(); await p.waitForTimeout(250); const box = await p.locator('#panel').boundingBox(); yes(`${w}px: every toggle fits in the panel`, box.x >= 0 && box.x + box.width <= w && box.y + box.height <= h && await p.evaluate(() => { const e = document.querySelector('#panel'), all = [...e.querySelectorAll('.chip, #order')]; return all.length === 9 && e.scrollHeight <= e.clientHeight + 1 && all.every(c => c.scrollWidth <= c.clientWidth + 1 && c.offsetHeight >= 44); }));
     await p.locator('.chip[data-type=vc]').tap(); await p.locator('.chip[data-type=lab]').tap(); eq(`${w}px: two toggles, one visit`, [await count(p), await p.locator('#more b').textContent()], [island.filter(o => ['vc', 'lab'].includes(o.type)).length, '2']); yes(`${w}px: the button still fits`, await p.evaluate(() => document.querySelector('#more').getBoundingClientRect().right <= innerWidth - 10));
     await p.locator('#sort').selectOption('name'); yes(`${w}px: sort works there too`, params(p).includes('sort=name')); await p.locator('#sort').selectOption('near');
     await p.touchscreen.tap(40, box.y + box.height + 25); await p.waitForTimeout(250); eq(`${w}px: a tap outside closes it`, await p.locator('#panel').isVisible(), false); if (await p.locator('#detail').isVisible()) await p.locator('#close').tap(); await p.locator('#clear').tap();

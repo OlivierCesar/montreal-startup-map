@@ -4,7 +4,7 @@ import { TYPES } from './data.js';
 // Two grids, in metres: small ones for the island view, large ones for the whole region.
 const GRIDS = [{ size: 210, reach: 1050, from: 10.3, full: 10.34 }, { size: 520, reach: 2600, from: 0, full: 0 }], LEVELS = [.5, .62, .75], DOTS = [.2, .29, .38];
 // Each type sits a little off centre, so overlapping types stay visible, like colours in print.
-const dot = (i, j, t, r) => Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5, o = t * Math.PI / 3; return [i + .5 + .2 * Math.cos(o) + r * Math.cos(a), j + .5 + .2 * Math.sin(o) + r * Math.sin(a)]; });
+const dot = (i, j, t, r) => Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5, o = t * 2 * Math.PI / TYPES.length; return [i + .5 + .2 * Math.cos(o) + r * Math.cos(a), j + .5 + .2 * Math.sin(o) + r * Math.sin(a)]; });
 const LAT = 45.52, LNG = -73.6, MY = 111200, MX = MY * Math.cos(LAT * Math.PI / 180);
 const A = -56 * Math.PI / 180, S = Math.sin(A), C = Math.cos(A);
 const toGrid = (lng, lat, SIZE) => { const x = (lng - LNG) * MX, y = (lat - LAT) * MY; return [(x * C - y * S) / SIZE, (x * S + y * C) / SIZE]; };

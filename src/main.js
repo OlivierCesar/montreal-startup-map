@@ -159,7 +159,7 @@ function toCard(id, smooth) {
 /* Details, for one organization or one building */
 function issue(o) {
   const title = o ? `Edit: ${o.name}` : 'Add an organization';
-  const body = o ? `Entry: ${o.id}\n\nWhat should change?\n\nPublic page that shows it:\n` : 'Name:\nWebsite:\nType (startup, accelerator, investor, space, lab, support):\nPublic page that shows the address:\n';
+  const body = o ? `Entry: ${o.id}\n\nWhat should change?\n\nPublic page that shows it:\n` : 'Name:\nWebsite:\nType (startup, big tech, accelerator, investor, space, lab, support):\nPublic page that shows the address:\n';
   return `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 $('add').href = issue();
