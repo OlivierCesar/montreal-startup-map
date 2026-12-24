@@ -19,6 +19,7 @@ for (const o of orgs) {
   if (!/^[a-z0-9-]+$/.test(o.id)) bad(o, 'bad id');
   if (!TYPES.includes(o.type)) bad(o, `type ${o.type}`);
   if (!o.about || o.about.length > 110 || !o.about.endsWith('.')) bad(o, 'about: one sentence, 110 characters at most');
+  if (/\d/.test((o.about || '').replace(/\b(3D|5G)\b/g, ''))) bad(o, 'about: no numbers');
   if (o.type === 'startup' && !o.sector) bad(o, 'startup without sector');
   if (!/^https:\/\//.test(o.website)) bad(o, 'website');
   if (!o.sources.length || o.sources.some(s => !/^https:\/\//.test(s))) bad(o, 'needs a source URL');
