@@ -6,3 +6,4 @@ refs/*
 NOTES.md
 dist/
 design/shots/
+.vercel
