@@ -1,10 +1,10 @@
-import { TYPES } from './data.js';
-// The markers: a rounded tile with initials for one organization, a stacked tile with a count and a
+import { TYPES, byId, logoUrl } from './data.js';
+// The markers: a rounded tile with a logo in a rim of its type colour for one organization (initials when there is no logo), a stacked tile with a count and a
 // colour split for several. Drawn on a canvas and handed to the map as images.
 const FONT = 'Archivo Variable';
-export const sizeOf = n => n === 1 ? 30 : n < 6 ? 34 : n < 20 ? 40 : 47;
+export const sizeOf = n => n === 1 ? 34 : n < 6 ? 34 : n < 20 ? 40 : 47;
 export const tileId = (theme, focus = '') => ['case', ['==', ['get', 'n'], 1],
-  ['concat', `${theme}|${focus}|`, ['get', 'type'], '|', ['get', 'mono']],
+  ['concat', `${theme}|${focus}|`, ['get', 'type'], '|', ['get', 'mono'], '|', ['get', 'id']],
   ['concat', `${theme}|${focus}|n|`, ...TYPES.flatMap((t, i) => [['to-string', ['get', `t${i}`]], i < TYPES.length - 1 ? ',' : ''])]];
 // The blue pill behind the name of the open organization. It stretches to fit the text.
 export function drawPill(ratio) {
@@ -13,8 +13,15 @@ export function drawPill(ratio) {
   const r = (...v) => v.map(n => n * ratio);
   return [x.getImageData(0, 0, c.width, c.height), { pixelRatio: ratio, stretchX: [r(9, 19)], stretchY: [r(9, 15)], content: r(8, 4, 20, 20) }];
 }
-export function drawTile(id, ratio) {
-  const [theme, focus, type, value] = id.split('|'), dark = theme === 'dark', single = type !== 'n';
+// The logo of a tile, when it stands for one organization that has one.
+const pictures = new Map();
+export function logoOf(id) {
+  const [, , type, , org] = id.split('|'); if (type === 'n' || (byId.get(org)?.logo ?? null) === null) return null;
+  if (!pictures.has(org)) { const i = new Image(); i.src = logoUrl(org); pictures.set(org, i.decode().then(() => i, () => null)); }
+  return pictures.get(org);
+}
+export function drawTile(id, ratio, logo) {
+  const [theme, focus, type, value, org] = id.split('|'), dark = theme === 'dark', single = type !== 'n';
   const counts = single ? [] : value.split(',').map(Number), n = single ? 1 : counts.reduce((a, b) => a + b, 0);
   const s = sizeOf(n) * (focus ? 1.22 : 1), box = Math.ceil(s + 18), c = document.createElement('canvas');
   c.width = c.height = box * ratio;
@@ -31,6 +38,12 @@ export function drawTile(id, ratio) {
   if (single) {
     const t = TYPES.find(t => t.id === type);
     slab(s, r, t.color); x.fillStyle = t.ink;
+    if (logo) {
+      const k = byId.get(org).logo, edge = Math.max(2, s * .07), w = s - 2 * edge, m = k.includes('f') ? 0 : w * .1;
+      slab(w, r - edge, k.includes('d') ? '#0B1220' : '#fff'); x.clip();
+      x.imageSmoothingQuality = 'high'; x.drawImage(logo, m - w / 2, m - w / 2, w - 2 * m, w - 2 * m);
+      return x.getImageData(0, 0, c.width, c.height);
+    }
     x.font = `680 ${s * .43}px "${FONT}"`; x.fillText(value, 0, s * .03);
   } else {
     slab(s, r, dark ? '#1B2025' : '#fff');

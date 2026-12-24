@@ -1,6 +1,6 @@
 # Montréal startup map
 
-A map of 338 startups, accelerators, investors, shared spaces, labs and support organizations in and around Montréal. Every entry links to the public page it came from.
+A map of 401 startups, accelerators, investors, shared spaces, labs and support organizations in and around Montréal. Every entry links to the public page it came from.
 
 ![The map on a desktop screen](docs/screenshot.png)
 
@@ -34,7 +34,7 @@ In the repository settings, open **Pages** and set the source to **GitHub Action
 
 Click **Suggest an edit** on a card. It opens a GitHub issue. Include a public page that confirms the change.
 
-To edit it yourself, change `data/orgs.json` and run `npm run validate`.
+To edit it yourself, change `data/orgs.json` and run `npm run validate`. For a new entry, `node scripts/geocode.mjs` finds its position and `npm run logos` fetches its logo.
 
 ## How it works
 
@@ -43,6 +43,7 @@ To edit it yourself, change `data/orgs.json` and run `npm run validate`.
 | The entries | `data/orgs.json` |
 | The site: plain JavaScript, [MapLibre GL](https://maplibre.org) and Vite | `src/` |
 | The background map, stored with the site so it needs no map service | `public/tiles/`, made by `npm run tiles` |
+| The logos, redrawn at 128 pixels, and the address each one came from | `public/logos/` and `data/logos.json`, made by `npm run logos` |
 | Address to map position | `scripts/geocode.mjs`, with its results saved in `data/geocache.json` |
 
 | Check | What it covers |
@@ -55,11 +56,11 @@ To edit it yourself, change `data/orgs.json` and run `npm run validate`.
 
 - This is a snapshot from December 23, 2026. Companies move, close and raise money after that date.
 - It isn't complete. Being absent says nothing about an organization.
-- 24 organizations publish only a city. They are in the list, marked as having no pin.
+- For 25 organizations, only a city was found. They are in the list, marked as having no pin.
 - Funding rounds are shown for 41 organizations, as their source reported them. No round shown means none was recorded here, not that none exists. Amounts keep the currency sign the source used.
 - An address is the one the organization publishes. For some it may be a mailing or registered address.
-- 24 links refuse automated checks and three could not be reached from the computer that ran them (La Piscine and Sharethrough). Open those by hand.
-- The letters on a tile are initials, not logos.
+- 25 links refuse automated checks and three could not be reached from the computer that ran them (La Piscine and Sharethrough). Open those by hand.
+- Logos come from each organization's own website, or for 10 sites that could not be read directly, from Google's copy of the site icon. Sharethrough has letters instead, because its site could not be reached.
 - The interface is in English only. Names of organizations and places stay in French.
 - The map needs WebGL 2. Without it, the list and search still work.
 
@@ -69,4 +70,4 @@ To edit it yourself, change `data/orgs.json` and run `npm run validate`.
 - Background map and part of the positions: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL](https://opendatacommons.org/licenses/odbl/). Tiles are cut from the [Protomaps](https://protomaps.com) daily build.
 - Other positions: the Gouvernement du Québec address search service.
 - Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License.
-- Names and logos belong to their owners. This project is not affiliated with the organizations listed.
+- Names and logos belong to their owners. Logos are shown only to identify each organization, and the MIT licence does not cover them. To have one changed or removed, open an issue. This project is not affiliated with the organizations listed.

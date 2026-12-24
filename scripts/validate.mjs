@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 const orgs = JSON.parse(fs.readFileSync('data/orgs.json', 'utf8'));
 const TYPES = ['startup', 'accelerator', 'vc', 'space', 'lab', 'support'];
-const ISLAND = ['Montréal', 'Westmount', 'Kirkland'];
-const GREATER = ['Laval', 'Longueuil', 'Brossard', 'Boucherville', 'Varennes', 'Saint-Lambert', 'Saint-Bruno-de-Montarville', 'Terrebonne', 'Boisbriand', 'Blainville', 'Saint-Jérôme', 'Repentigny', 'Vaudreuil-Dorion'];
+const ISLAND = ['Montréal', 'Westmount', 'Kirkland', 'Pointe-Claire'];
+const GREATER = ['Laval', 'Longueuil', 'Brossard', 'Boucherville', 'Varennes', 'Saint-Lambert', 'Saint-Bruno-de-Montarville', 'Terrebonne', 'Boisbriand', 'Blainville', 'Saint-Jérôme', 'Repentigny', 'Vaudreuil-Dorion', "L'Assomption"];
 // Postal areas: H1-H5, H8, H9 are the island; H7 is Laval; J is the rest of the region.
 const POSTAL = { Laval: /^H7/, montreal: /^H[1-689]/, greater: /^(H7|J[3-7])/ };
 // Outline of the island of Montréal, simplified, lng/lat.

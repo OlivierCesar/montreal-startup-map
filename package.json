@@ -13,6 +13,7 @@
     "links": "node scripts/validate.mjs --links",
     "test": "node scripts/test.mjs",
     "shots": "node scripts/shots.mjs",
+    "logos": "node scripts/logos.mjs",
     "hoods": "node scripts/hoods.mjs"
   },
   "dependencies": {

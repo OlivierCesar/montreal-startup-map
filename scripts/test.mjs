@@ -1,7 +1,7 @@
 // Browser tests on the built site, served under a sub-path the way GitHub Pages does.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { chromium } from 'playwright-core';
-const SUB = '/montreal-startup-map/', TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.gz': 'application/gzip' };
+const SUB = '/montreal-startup-map/', TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.gz': 'application/gzip', '.webp': 'image/webp' };
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join('dist', u.slice(SUB.length) || 'index.html');
   if (!u.startsWith(SUB) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -64,6 +64,10 @@ const desktop = async () => {
   await p.locator('#next').click(); await p.waitForFunction(() => !/^1–/.test(document.querySelector('#pos').textContent)); yes('card arrows move the strip', true);
   const second = p.locator('#list .row').nth(5); await second.click(); const opened = await p.locator('#detail h2').textContent(); await p.locator('#after').click(); yes('next goes to another organization', await p.locator('#detail h2').textContent() !== opened);
   await p.locator('#before').click(); eq('previous comes back', await p.locator('#detail h2').textContent(), opened); await p.locator('#close').click(); eq('close button', await p.locator('#detail').isHidden(), true);
+  const logos = JSON.parse(fs.readFileSync('data/logos.json'));
+  eq('every logo has a picture and an organization', Object.keys(logos).filter(id => !fs.existsSync(`dist/logos/${id}.webp`) || !orgs.some(o => o.id === id)), []);
+  eq('cards show logos, or letters when there is none', await p.locator('#list .tile img').count(), island.filter(o => logos[o.id]).length);
+  yes('the logos in view are drawn', await p.waitForFunction(() => [...document.querySelectorAll('#list img')].slice(0, 3).every(i => i.complete && i.naturalWidth === 128)));
   await p.locator('#view').click(); yes('list view is in the address', params(p).includes('view=list')); eq('list view shows every card', await p.locator('.list #list .org').count(), island.length); await p.locator('#view').click(); eq('back to the map', await p.locator('body.list').count(), 0);
   await p.context().close();
 };
@@ -80,6 +84,12 @@ const themes = async () => {
 const mapClicks = async () => {
   const p = await open('?map=-73.5605,45.5035,15,-56');
   const at = id => p.evaluate(id => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).find(f => f.properties.id === id); const q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y]; }, id);
+  // A tile with letters is mostly one flat type colour. A tile with a logo only has it in the rim.
+  const flat = await p.evaluate(() => [...new Set(window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.n === 1).map(f => `light||${f.properties.type}|${f.properties.mono}|${f.properties.id}`))].map(k => {
+    const { width: w, data: d } = window.__map.getImage(k).data, at = (x, y) => [...d.slice((y * w + x) * 4, (y * w + x) * 4 + 3)].join(); let n = 0;
+    const rim = at(w >> 1, Math.round(w * (.5 - 16 / 52))); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) n += at(x, y) === rim; return [k.split('|')[4], n / (w * w * (34 / 52) ** 2)]; }));
+  const letters = flat.filter(x => x[1] > .5).map(x => x[0]), withLogo = JSON.parse(fs.readFileSync('data/logos.json'));
+  yes(`checked ${flat.length} pins`, flat.length > 15); eq('every pin with a logo shows it', letters.filter(id => withLogo[id]), []);
   await p.mouse.move(...await at('cqdm')); yes('popup names the tile', await p.locator('#tip.on b').textContent() === 'CQDM');
   await p.mouse.click(...await at('cqdm')); eq('click on a dot', await p.locator('#detail h2').textContent(), 'CQDM'); await p.keyboard.press('Escape');
   const first = orgs.filter(o => o.address.startsWith('3 Place Ville Marie')).length;

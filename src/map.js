@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { basemap, tileProtocol } from './basemap.js';
 import { cells, showCells } from './cells.js';
-import { drawPill, drawTile, sizeOf, tileId } from './tiles.js';
+import { drawPill, drawTile, logoOf, sizeOf, tileId } from './tiles.js';
 import { MAPS } from './theme.js';
 import { TYPES, typeOf } from './data.js';
 
@@ -28,8 +28,13 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   });
   map.addControl(new maplibregl.AttributionControl({ compact: innerWidth < 760 }), 'bottom-right');
   map.getCanvas().setAttribute('aria-label', 'Map of organizations. The cards have the same information.');
-  map.setMissingStyleImageResolver(id => {
-    if (id.includes('|') && !map.hasImage(id)) map.addImage(id, drawTile(id, RATIO), { pixelRatio: RATIO });
+  // The pins wait a moment for their logos. A logo that is slower than that replaces the initials when it comes.
+  map.setMissingStyleImageResolver(async id => {
+    if (!id.includes('|') || map.hasImage(id)) return;
+    const coming = logoOf(id), logo = coming && await Promise.race([coming, new Promise(r => setTimeout(r, 1200))]);
+    if (map.hasImage(id)) return;
+    map.addImage(id, drawTile(id, RATIO, logo), { pixelRatio: RATIO });
+    if (coming && logo === undefined) coming.then(l => l && map.updateImage(id, drawTile(id, RATIO, l)));
   });
   let loaded = false;
   await new Promise((ok, fail) => { map.on('error', e => loaded ? console.warn(e.error) : fail(e.error)); map.once('load', ok); });

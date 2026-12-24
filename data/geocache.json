@@ -2003,5 +2003,383 @@
   "postcode": "J4P 3P7",
   "kind": "building",
   "label": "333, Rue Riverside, Saint-Lambert, Agglomération de Longueuil, Montérégie, Québec, J4P 3P7, Canada"
+ },
+ "1001 boul. Robert-Bourassa, Montréal": {
+  "lat": 45.50065,
+  "lng": -73.56441,
+  "number": "1001",
+  "road": "Boulevard Robert-Bourassa",
+  "postcode": "H3B 5M2",
+  "kind": "place",
+  "label": "1001, Boulevard Robert-Bourassa, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3B 5M2, Canada"
+ },
+ "460 McGill Street, Montréal": {
+  "lat": 45.500518,
+  "lng": -73.558996,
+  "number": "460",
+  "postcode": "H2Y2H2",
+  "label": "460 rue McGill, Montréal H2Y2H2",
+  "via": "icherche",
+  "checked": true
+ },
+ "1 Westmount Square, Westmount": {
+  "lat": 45.487297,
+  "lng": -73.587977,
+  "number": "1",
+  "postcode": "H3Z2P9",
+  "label": "1 carré Westmount, Westmount H3Z2P9",
+  "via": "icherche",
+  "checked": true
+ },
+ "1275 av. des Canadiens-de-Montréal, Montréal": {
+  "lat": 45.4965,
+  "lng": -73.570295,
+  "number": "1275",
+  "road": "Avenue des Canadiens-de-Montréal",
+  "postcode": "H3B 0G6",
+  "kind": "place",
+  "label": "1275, Avenue des Canadiens-de-Montréal, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3B 0G6, Canada"
+ },
+ "500 Place d'Armes, Montréal": {
+  "lat": 45.504349,
+  "lng": -73.557606,
+  "number": "500",
+  "road": "",
+  "postcode": "H2Y 2W7",
+  "kind": "building",
+  "label": "500 Place d'Armes, 500, Place d'Armes, H2Y, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2Y 2W7, Canada"
+ },
+ "1431 rue Fullum, Montréal": {
+  "lat": 45.527321,
+  "lng": -73.548223,
+  "number": "1431",
+  "road": "Rue Fullum",
+  "postcode": "H2K 3J3",
+  "kind": "place",
+  "label": "1431, Rue Fullum, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2K 3J3, Canada"
+ },
+ "4051 rue Molson, Montréal": {
+  "lat": 45.541767,
+  "lng": -73.563204,
+  "number": "4051",
+  "road": "Rue Molson",
+  "postcode": "H1Y 3L1",
+  "kind": "place",
+  "label": "4051, Rue Molson, Rosemont, Rosemont–La Petite-Patrie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H1Y 3L1, Canada"
+ },
+ "2500 chemin de Polytechnique, Montréal": {
+  "lat": 45.504744,
+  "lng": -73.613377,
+  "number": "2500",
+  "road": "Chemin de Polytechnique",
+  "postcode": "H3T 1J4",
+  "kind": "amenity",
+  "label": "Polytechnique Montréal, 2500, Chemin de Polytechnique, Côte-des-Neiges–Notre-Dame-de-Grâce, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3T 1J4, Canada"
+ },
+ "3450 University Street, Montréal": {
+  "lat": 45.506616,
+  "lng": -73.577232,
+  "number": "3450",
+  "postcode": "H3A0E8",
+  "label": "3450 rue University, Montréal H3A0E8",
+  "via": "icherche",
+  "checked": true
+ },
+ "6000 boul. de Rome, Brossard": {
+  "lat": 45.440979,
+  "lng": -73.440011,
+  "number": "6000",
+  "road": "Boulevard de Rome",
+  "postcode": "J4Y 0B6",
+  "kind": "building",
+  "label": "6000, Boulevard de Rome, Quartier DIX30, Brossard, Agglomération de Longueuil, Montérégie, Québec, J4Y 0B6, Canada"
+ },
+ "2600 rue William-Tremblay, Montréal": {
+  "lat": 45.543253,
+  "lng": -73.563984,
+  "number": "2600",
+  "road": "Rue William-Tremblay",
+  "postcode": "H1Y 3J2",
+  "kind": "amenity",
+  "label": "Bleu & Persillé - Angus, 2600, Rue William-Tremblay, Rosemont, Rosemont–La Petite-Patrie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H1Y 3J2, Canada"
+ },
+ "375 rue Saint-Pierre, L'Assomption": {
+  "lat": 45.825657,
+  "lng": -73.423738,
+  "number": "375",
+  "road": "Rue Saint-Pierre",
+  "postcode": "J5W 2B1",
+  "kind": "amenity",
+  "label": "Maison de la Culture, 375, Rue Saint-Pierre, L'Assomption, L'Assomption (MRC), Lanaudière, Québec, J5W 2B1, Canada"
+ },
+ "110 av. des Pins Ouest, Montréal": {
+  "lat": 45.513559,
+  "lng": -73.576142,
+  "number": "110",
+  "road": "Avenue des Pins Ouest",
+  "postcode": "H2W 1R5",
+  "kind": "place",
+  "label": "110, Avenue des Pins Ouest, Le Plateau-Mont-Royal, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2W 1R5, Canada"
+ },
+ "900 rue Saint-Denis, Montréal": {
+  "lat": 45.510838,
+  "lng": -73.555946,
+  "number": "900",
+  "postcode": "H2X0A9",
+  "label": "900 rue Saint-Denis, Montréal H2X0A9",
+  "via": "icherche",
+  "checked": true
+ },
+ "3755 chemin de la Côte-Sainte-Catherine, Montréal": {
+  "lat": 45.498731,
+  "lng": -73.627803,
+  "number": "3755",
+  "road": "Chemin de la Côte-Sainte-Catherine",
+  "postcode": "H3T 1E2",
+  "kind": "amenity",
+  "label": "3755, Chemin de la Côte-Sainte-Catherine, Côte-des-Neiges, Côte-des-Neiges–Notre-Dame-de-Grâce, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3T 1E2, Canada"
+ },
+ "6875 boul. LaSalle, Montréal": {
+  "lat": 45.442554,
+  "lng": -73.585721,
+  "number": "6875",
+  "road": "Boulevard LaSalle",
+  "postcode": "H4H 1H6",
+  "kind": "amenity",
+  "label": "Institut universitaire en santé mentale Douglas, 6875, Boulevard LaSalle, Verdun, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H4H 1H6, Canada"
+ },
+ "1375 av. Thérèse-Lavoie-Roux, Montréal": {
+  "lat": 45.522688,
+  "lng": -73.619831,
+  "number": "1375",
+  "road": "Avenue Thérèse-Lavoie-Roux",
+  "postcode": "H2V 0B3",
+  "kind": "amenity",
+  "label": "Université de Montréal, 1375, Avenue Thérèse-Lavoie-Roux, Outremont, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2V 0B3, Canada"
+ },
+ "7260 rue Saint-Urbain, Montréal": {
+  "lat": 45.533904,
+  "lng": -73.620798,
+  "number": "7260",
+  "road": "Rue Saint-Urbain",
+  "postcode": "H2R 2Y6",
+  "kind": "place",
+  "label": "7260, Rue Saint-Urbain, Villeray, Villeray–Saint-Michel–Parc-Extension, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2R 2Y6, Canada"
+ },
+ "2920 chemin de la Tour, Montréal": {
+  "lat": 45.50105,
+  "lng": -73.615619,
+  "number": "2920",
+  "road": "Chemin de la Tour",
+  "postcode": "H3T 1N8",
+  "kind": "building",
+  "label": "Pavillon André-Aisenstadt, 2920, Chemin de la Tour, Côte-des-Neiges–Notre-Dame-de-Grâce, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3T 1N8, Canada"
+ },
+ "3333 chemin Queen Mary, Montréal": {
+  "lat": 45.496569,
+  "lng": -73.618131,
+  "number": "3333",
+  "road": "Chemin Queen-Mary",
+  "postcode": "H3V 1A2",
+  "kind": "building",
+  "label": "3333, Chemin Queen-Mary, Côte-des-Neiges, Côte-des-Neiges–Notre-Dame-de-Grâce, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3V 1A2, Canada"
+ },
+ "1250 Guy Street, Montréal": {
+  "lat": 45.494672,
+  "lng": -73.577412,
+  "number": "1250",
+  "postcode": "H3H2T4",
+  "label": "1250 rue Guy, Montréal H3H2T4",
+  "via": "icherche",
+  "checked": true
+ },
+ "2505 boul. des Entreprises, Terrebonne": {
+  "lat": 45.72217,
+  "lng": -73.704842,
+  "number": "2505",
+  "road": "Boulevard des Entreprises",
+  "postcode": "J6X 0A3",
+  "kind": "place",
+  "label": "2505, Boulevard des Entreprises, Terrebonne, Les Moulins, Lanaudière, Québec, J6X 0A3, Canada"
+ },
+ "570 boul. Saint-Jean, Pointe-Claire": {
+  "lat": 45.456239,
+  "lng": -73.822835,
+  "number": "570",
+  "road": "Boulevard Saint-Jean",
+  "postcode": "H9R 1G4",
+  "kind": "office",
+  "label": "FPInnovations, 570, Boulevard Saint-Jean, Pointe-Claire, Agglomération de Montréal, Montréal (région administrative), Québec, H9R 1G4, Canada"
+ },
+ "500 rue Sherbrooke Ouest, Montréal": {
+  "lat": 45.506266,
+  "lng": -73.57218,
+  "number": "500",
+  "road": "Rue Sherbrooke Ouest",
+  "postcode": "H3A 3C6",
+  "kind": "office",
+  "label": "Loto-Québec, 500, Rue Sherbrooke Ouest, Le Plateau-Mont-Royal, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3A 3C6, Canada"
+ },
+ "905 av. De Lorimier, Montréal": {
+  "lat": 45.523229,
+  "lng": -73.546447,
+  "number": "905",
+  "road": "Avenue De Lorimier",
+  "postcode": "H2K 4C4",
+  "kind": "place",
+  "label": "905, Avenue De Lorimier, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2K 4C4, Canada"
+ },
+ "700 boul. René-Lévesque Ouest, Montréal": {
+  "lat": 45.501487,
+  "lng": -73.567377,
+  "number": "700",
+  "road": "Boulevard René-Lévesque Ouest",
+  "postcode": "H3B 4G1",
+  "kind": "place",
+  "label": "700, Boulevard René-Lévesque Ouest, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3B 4G1, Canada"
+ },
+ "1100 boul. Robert-Bourassa, Montréal": {
+  "lat": 45.501319,
+  "lng": -73.56703,
+  "number": "1100",
+  "road": "Boulevard Robert-Bourassa",
+  "postcode": "H3B 4Z9",
+  "kind": "building",
+  "label": "1100, Boulevard Robert-Bourassa, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3B 4Z9, Canada"
+ },
+ "666 rue Sherbrooke Ouest, Montréal": {
+  "lat": 45.504995,
+  "lng": -73.573042,
+  "number": "666",
+  "road": "Rue Sherbrooke Ouest",
+  "postcode": "H3A 1E7",
+  "kind": "building",
+  "label": "666, Rue Sherbrooke Ouest, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3A 1E7, Canada"
+ },
+ "8250 boul. Décarie, Montréal": {
+  "lat": 45.499302,
+  "lng": -73.661854,
+  "number": "8250",
+  "road": "Boulevard Décarie",
+  "postcode": "H4P 2S8",
+  "kind": "place",
+  "label": "8250, Boulevard Décarie, Côte-des-Neiges–Notre-Dame-de-Grâce, Mont-Royal, Agglomération de Montréal, Montréal (région administrative), Québec, H4P 2S8, Canada"
+ },
+ "476 rue Jean-Neveu, Longueuil": {
+  "lat": 45.574735,
+  "lng": -73.463035,
+  "number": "476",
+  "road": "Rue Jean-Neveu",
+  "postcode": "J4G 1G3",
+  "kind": "place",
+  "label": "476, Rue Jean-Neveu, Le Vieux-Longueuil, Longueuil, Agglomération de Longueuil, Montérégie, Québec, J4G 1G3, Canada"
+ },
+ "550 rue Sherbrooke Ouest, Montréal": {
+  "lat": 45.505679,
+  "lng": -73.57221,
+  "number": "550",
+  "road": "Rue Sherbrooke Ouest",
+  "postcode": "H3A 1E3",
+  "kind": "office",
+  "label": "Consulat général du Pérou, 550, Rue Sherbrooke Ouest, Le Plateau-Mont-Royal, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3A 1E3, Canada"
+ },
+ "355 rue Peel, Montréal": {
+  "lat": 45.495168,
+  "lng": -73.561409,
+  "number": "355",
+  "road": "Rue Peel",
+  "postcode": "H3C 2G9",
+  "kind": "building",
+  "label": "Carrefour d'innovation INGO - ÉTS, 355, Rue Peel, Le Sud-Ouest, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3C 2G9, Canada"
+ },
+ "1111 rue Notre-Dame Ouest, Montréal": {
+  "lat": 45.494897,
+  "lng": -73.563972,
+  "number": "1111",
+  "road": "Rue Notre-Dame Ouest",
+  "postcode": "H3C 6M8",
+  "kind": "building",
+  "label": "ÉTS - Pavillon B, 1111, Rue Notre-Dame Ouest, Le Sud-Ouest, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3C 6M8, Canada"
+ },
+ "1201 boul. Saint-Laurent, Montréal": {
+  "lat": 45.509656,
+  "lng": -73.562583,
+  "number": "1201",
+  "road": "Boulevard Saint-Laurent",
+  "postcode": "H2X 2S6",
+  "kind": "amenity",
+  "label": "Société des arts technologiques (SAT), 1201, Boulevard Saint-Laurent, Quartier Chinois, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2X 2S6, Canada"
+ },
+ "460 rue Saint-Paul Est, Montréal": {
+  "lat": 45.510643,
+  "lng": -73.550816,
+  "number": "460",
+  "road": "Rue Saint-Paul Est",
+  "postcode": "H2Y 1H2",
+  "kind": "place",
+  "label": "460, Rue Saint-Paul Est, H2Y, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2Y 1H2, Canada"
+ },
+ "2100 av. Pierre-Dupuy, Montréal": {
+  "lat": 45.490218,
+  "lng": -73.542031,
+  "number": "2100",
+  "road": "Avenue Pierre-Dupuy",
+  "postcode": "H3C 3R5",
+  "kind": "building",
+  "label": "Administration du port de Montreal, 2100, Avenue Pierre-Dupuy, Cité du Havre, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3C 3R5, Canada"
+ },
+ "2000 rue Sainte-Catherine Ouest, Montréal": {
+  "lat": 45.49173,
+  "lng": -73.581518,
+  "number": "2000",
+  "road": "Rue Sainte-Catherine Ouest",
+  "postcode": "H3H 2T2",
+  "kind": "amenity",
+  "label": "Complexe du Fort, 2000, Rue Sainte-Catherine Ouest, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3H 2T2, Canada"
+ },
+ "1471 boul. Lionel-Boulet, Varennes": {
+  "lat": 45.631161,
+  "lng": -73.388113,
+  "number": "1471",
+  "road": "Boulevard Lionel-Boulet",
+  "postcode": "J3X 1P7",
+  "kind": "building",
+  "label": "1471, Boulevard Lionel-Boulet, Varennes, Marguerite-D'Youville, Montérégie, Québec, J3X 1P7, Canada"
+ },
+ "1809 av. du Mont-Royal Est, Montréal": {
+  "lat": 45.533269,
+  "lng": -73.574569,
+  "number": "1809",
+  "road": "Avenue du Mont-Royal Est",
+  "postcode": "H2H 1J2",
+  "kind": "building",
+  "label": "1809, Avenue du Mont-Royal Est, Le Plateau-Mont-Royal, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H2H 1J2, Canada"
+ },
+ "435 rue Notre-Dame, Repentigny": {
+  "lat": 45.737935,
+  "lng": -73.447852,
+  "number": "435",
+  "road": "Rue Notre-Dame",
+  "postcode": "J6A 8L1",
+  "kind": "place",
+  "label": "435, Rue Notre-Dame, Le Gardeur, Repentigny, L'Assomption (MRC), Lanaudière, Québec, J6A 8L1, Canada"
+ },
+ "280 boul. Harwood, Vaudreuil-Dorion": {
+  "lat": 45.379996,
+  "lng": -74.017535,
+  "number": "280",
+  "road": "Boulevard Harwood",
+  "postcode": "J7V 7W1",
+  "kind": "place",
+  "label": "280, Boulevard Harwood, Dorion, Vaudreuil-Dorion, Vaudreuil-Soulanges, Montérégie, Québec, J7V 7W1, Canada"
+ },
+ "2155 rue Guy, Montréal": {
+  "lat": 45.496406,
+  "lng": -73.579983,
+  "number": "2155",
+  "road": "Rue Guy",
+  "postcode": "H3H 2L9",
+  "kind": "building",
+  "label": "2155, Rue Guy, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3H 2L9, Canada"
  }
 }

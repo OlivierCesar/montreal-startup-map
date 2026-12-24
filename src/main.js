@@ -1,7 +1,7 @@
 import '@fontsource-variable/archivo/standard.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { orgs, byId, TYPES, typeOf, REPO, month, search } from './data.js';
+import { orgs, byId, TYPES, typeOf, REPO, month, search, logoUrl } from './data.js';
 import { CITY_NORTH, createMap } from './map.js';
 import { theme, setTheme, onSystemTheme } from './theme.js';
 
@@ -56,7 +56,14 @@ const chips = TYPES.map(t => chip(t.label, t, () => pick(() => { state.types.has
 $('key').append(...TYPES.map(t => tint(make('li', { className: 'dot', textContent: t.one }), t)));
 let map = null, shown = [], lastRow = null;
 
-const tile = o => tint(make('span', { className: 'tile', textContent: o.mono, ariaHidden: 'true' }), typeOf[o.type]);
+function tile(o) {
+  const e = tint(make('span', { className: 'tile', ariaHidden: 'true' }), typeOf[o.type]), k = o.logo;
+  if (k === null) { e.textContent = o.mono; return e; }
+  e.className = `tile logo${k.includes('d') ? ' dark' : ''}${k.includes('f') ? ' full' : ''}`;
+  const i = make('img', { loading: 'lazy', decoding: 'async', alt: '', width: 128, height: 128 });
+  i.onerror = () => { e.className = 'tile'; e.replaceChildren(o.mono); };
+  i.src = logoUrl(o.id); e.append(i); return e;
+}
 const meta = o => [typeOf[o.type].short, o.sector].filter(Boolean).join(' · ');
 function row(o) {
   const b = make('button', { type: 'button', className: 'row' }, tile(o), make('span', { className: 'name', textContent: o.name }), make('span', { className: 'meta', textContent: meta(o) }));

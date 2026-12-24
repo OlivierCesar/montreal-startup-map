@@ -1,4 +1,7 @@
 import raw from '../data/orgs.json';
+// Which organizations have a logo, and how it sits on its tile. Filled at build time from data/logos.json.
+const LOGOS = __LOGOS__;
+export const logoUrl = id => new URL(`logos/${id}.webp`, document.baseURI).href;
 export const REPO = 'https://github.com/OlivierCesar/montreal-startup-map';
 export const TYPES = [
   { id: 'startup', short: 'Startup', many: 'Startups', label: 'Startups', one: 'Startup or scale-up', color: '#1F4FFF', ink: '#fff' },
@@ -15,7 +18,7 @@ const SKIP = /^(de|du|des|la|le|les|the|of|and|et|l|d|à|a)$/i;
 export const mono = name => { const w = name.split(/[\s\-–.&'’()/+]+/).filter(x => x && !SKIP.test(x)); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || name)[0].toUpperCase() + ((w[0] || name)[1] || '').toLowerCase(); };
 const curl = s => s.replace(/'/g, '’');
 export const orgs = raw.map(o => ({
-  ...o, name: curl(o.name), mono: mono(o.name), about: curl(o.about), address: curl(o.address),
+  ...o, name: curl(o.name), mono: mono(o.name), logo: LOGOS[o.id] ?? null, about: curl(o.about), address: curl(o.address),
   // Search covers names, sectors, streets and the sentence, with accents removed.
   hay: plain([o.name, o.sector, typeOf[o.type].one, o.about, o.address, o.city].join(' ')),
   place: o.lat === null ? null : `${o.lat.toFixed(4)},${o.lng.toFixed(4)}`,
