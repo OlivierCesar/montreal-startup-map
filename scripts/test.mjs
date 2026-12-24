@@ -89,6 +89,8 @@ const mapClicks = async () => {
     const { width: w, data: d } = window.__map.getImage(k).data, at = (x, y) => [...d.slice((y * w + x) * 4, (y * w + x) * 4 + 3)].join(); let n = 0;
     const rim = at(w >> 1, Math.round(w * (.5 - 16 / 52))); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) n += at(x, y) === rim; return [k.split('|')[4], n / (w * w * (34 / 52) ** 2)]; }));
   const letters = flat.filter(x => x[1] > .5).map(x => x[0]), withLogo = JSON.parse(fs.readFileSync('data/logos.json'));
+  const groups = await p.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.n > 1).map(f => [f.properties.n, (f.properties.pics + f.properties.more).length / 3]));
+  yes(`${groups.length} groups on screen`, groups.length > 5); eq('every group carries logos', groups.filter(([n, k]) => k < Math.min(n, 3) - 1), []);
   yes(`checked ${flat.length} pins`, flat.length > 15); eq('every pin with a logo shows it', letters.filter(id => withLogo[id]), []);
   await p.mouse.move(...await at('cqdm')); yes('popup names the tile', await p.locator('#tip.on b').textContent() === 'CQDM');
   await p.mouse.click(...await at('cqdm')); eq('click on a dot', await p.locator('#detail h2').textContent(), 'CQDM'); await p.keyboard.press('Escape');

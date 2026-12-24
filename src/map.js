@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { basemap, tileProtocol } from './basemap.js';
 import { cells, showCells } from './cells.js';
-import { drawPill, drawTile, logoOf, sizeOf, tileId } from './tiles.js';
+import { drawPill, drawTile, logosOf, PICS, picsOf, sizeOf, tileId } from './tiles.js';
 import { MAPS } from './theme.js';
 import { TYPES, typeOf } from './data.js';
 
@@ -31,10 +31,10 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   // The pins wait a moment for their logos. A logo that is slower than that replaces the initials when it comes.
   map.setMissingStyleImageResolver(async id => {
     if (!id.includes('|') || map.hasImage(id)) return;
-    const coming = logoOf(id), logo = coming && await Promise.race([coming, new Promise(r => setTimeout(r, 1200))]);
+    const coming = logosOf(id), logos = coming && await Promise.race([coming, new Promise(r => setTimeout(r, 1200))]);
     if (map.hasImage(id)) return;
-    map.addImage(id, drawTile(id, RATIO, logo), { pixelRatio: RATIO });
-    if (coming && logo === undefined) coming.then(l => l && map.updateImage(id, drawTile(id, RATIO, l)));
+    map.addImage(id, drawTile(id, RATIO, logos), { pixelRatio: RATIO });
+    if (coming && !logos) coming.then(l => map.updateImage(id, drawTile(id, RATIO, l)));
   });
   let loaded = false;
   await new Promise((ok, fail) => { map.on('error', e => loaded ? console.warn(e.error) : fail(e.error)); map.once('load', ok); });
@@ -42,19 +42,19 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
 
   map.addImage('pill', ...drawPill(RATIO));
   const sums = Object.fromEntries(TYPES.map((t, i) => [`t${i}`, ['+', ['get', `t${i}`]]]));
-  map.addSource('orgs', { type: 'geojson', data: empty(), cluster: true, clusterRadius: 42, clusterMaxZoom: 14, clusterProperties: { n: ['+', ['get', 'n']], ...sums } });
+  map.addSource('orgs', { type: 'geojson', data: empty(), cluster: true, clusterRadius: 70, clusterMaxZoom: 14, clusterProperties: { n: ['+', ['get', 'n']], ...sums, pics: [['slice', ['concat', ['accumulated'], ['get', 'pics']], 0, PICS], ['get', 'pics']], more: [['slice', ['concat', ['accumulated'], ['get', 'more']], 0, PICS], ['get', 'more']] } });
   map.addSource('focus', { type: 'geojson', data: empty() });
   // Labels keep clear of the tile, which is larger when it stands for several organizations.
   const around = d => ['literal', ['left', [d, 0], 'right', [-d, 0], 'top', [0, d - .1], 'bottom', [0, .1 - d]]];
   const text = { 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 12.5, 'text-max-width': 11, 'text-justify': 'auto', 'text-padding': 3,
-    'text-variable-anchor-offset': ['step', ['get', 'n'], around(1.6), 2, around(1.8), 6, around(2), 20, around(2.3)] };
+    'text-variable-anchor-offset': ['step', ['get', 'n'], around(1.6), 2, around(2.5), 6, around(2.7), 20, around(3)] };
   const paint = c => ({ 'text-color': c.label, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.8 });
   const own = t => [
     { id: 'names', type: 'symbol', source: 'orgs', minzoom: 13.2, filter: ['!', ['has', 'point_count']], layout: text, paint: paint(MAPS[t]) },
     { id: 'orgs', type: 'symbol', source: 'orgs', layout: { 'icon-image': tileId(t), 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
     // The chosen organization is drawn again on top, so it stays visible even inside a cluster.
     { id: 'focus', type: 'symbol', source: 'focus', layout: { 'icon-image': tileId(t, 'f'), 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
-    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -2.6]], 20, ['literal', [0, -3.2]]] }, paint: { 'text-color': '#fff' } },
+    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#fff' } },
   ];
   own(theme).forEach(l => map.addLayer(l));
 
@@ -100,7 +100,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   const feature = (place, g) => {
     const t = TYPES.map(() => 0); g.forEach(o => t[typeOf[o.type].i]++);
     return { type: 'Feature', geometry: { type: 'Point', coordinates: [g[0].lng, g[0].lat] },
-      properties: { place, id: g[0].id, type: g[0].type, mono: g[0].mono, n: g.length, label: g.length > 1 ? g[0].address.split(',')[0] : g[0].name, ...Object.fromEntries(t.map((v, i) => [`t${i}`, v])) } };
+      properties: { place, id: g[0].id, type: g[0].type, mono: g[0].mono, pics: picsOf(g, false), more: picsOf(g, true), n: g.length, label: g.length > 1 ? g[0].address.split(',')[0] : g[0].name, ...Object.fromEntries(t.map((v, i) => [`t${i}`, v])) } };
   };
   const showOrg = o => o.place && go({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 15.4) }, 1000);
   return {

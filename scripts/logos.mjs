@@ -100,9 +100,16 @@ await Promise.all(Array.from({ length: 12 }, async () => {
   }
 }));
 // `full`: the picture reaches its corners, so it can fill the tile. The others get a margin.
+// `last`: a wide word that is hard to read when small, or the same picture as an earlier entry. Groups on the map show it last.
+const twins = new Set();
 for (const id of Object.keys(known)) {
-  const full = await pages[0].evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return [[1, 1], [126, 1], [1, 126], [126, 126]].every(([a, b]) => x.getImageData(a, b, 1, 1).data[3] > 230); }, `data:image/webp;base64,${fs.readFileSync(`public/logos/${id}.webp`).toString('base64')}`);
+  const file = fs.readFileSync(`public/logos/${id}.webp`).toString('base64');
+  const [full, wide] = await pages[0].evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 128, 128).data, c0 = [...d.slice(516, 520)]; let top = 128, end = 0;
+    for (let q = 0; q < 128; q++) for (let r = 0; r < 128; r++) { const z = (q * 128 + r) * 4; if (d[z + 3] > 60 && (c0[3] < 60 || Math.abs(d[z] - c0[0]) + Math.abs(d[z + 1] - c0[1]) + Math.abs(d[z + 2] - c0[2]) > 90)) { top = Math.min(top, q); end = q; } }
+    return [[[1, 1], [126, 1], [1, 126], [126, 126]].every(([a, b]) => x.getImageData(a, b, 1, 1).data[3] > 230), end - top < 58]; }, `data:image/webp;base64,${file}`);
   if (full) known[id].full = true; else delete known[id].full;
+  if (wide || twins.has(file)) known[id].last = true; else delete known[id].last;
+  twins.add(file);
 }
 await b.close();
 fs.writeFileSync(FILE, JSON.stringify(Object.fromEntries(Object.entries(known).sort(([a], [c]) => a < c ? -1 : 1)), null, 1) + '\n');

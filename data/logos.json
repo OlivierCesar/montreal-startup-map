@@ -51,7 +51,8 @@
  "amilia": {
   "source": "https://www.amilia.com/assets/img/favicon/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "amiral-ventures": {
   "source": "https://framerusercontent.com/images/bR6IKUtoXQ2RVnfYN4WvkK5FHo.png",
@@ -73,7 +74,8 @@
  "anyon-systems": {
   "source": "https://anyonsys.com/assets/logo_pure-white.svg",
   "px": 3870,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "aon3d": {
   "source": "https://www.aon3d.com/wp-content/themes/aon3d-wp-theme/resources/images/favicon/apple-touch-icon.png",
@@ -181,7 +183,8 @@
  "braindate": {
   "source": "https://e180.co/wp-content/themes/e180/images/favicons/apple-touch-icon.png?v=jw6NRJ9qge",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "brdg": {
   "source": "https://brdg.ca/favicon.png",
@@ -213,7 +216,8 @@
  "c2ro": {
   "source": "https://c2ro.com/media/c166cc_faf37cfe0c864d5198ef9380cc907bb6-mv2.jpg",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "caisse-d-economie-solidaire-desjardins": {
   "source": "https://caissesolidaire.coop/wp-content/uploads/2018/07/favicon.png",
@@ -227,7 +231,8 @@
  "calcul-quebec": {
   "source": "https://www.calculquebec.ca/images/banniere.png",
   "px": 590,
-  "full": true
+  "full": true,
+  "last": true
  },
  "carbicrete": {
   "source": "https://carbicrete.com/wp-content/uploads/2020/02/carbicrete-logo-detail.png",
@@ -253,7 +258,8 @@
  "ceimia": {
   "source": "https://ceimia.org/en/",
   "px": 744.375,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "cellcarta": {
   "source": "https://cellcarta.com/wp-content/uploads/2026/05/favicon-300x300.png",
@@ -274,7 +280,8 @@
  },
  "centre-technologique-en-aerospatiale": {
   "source": "https://aerocta.ca/wp-content/uploads/2025/09/cropped-cta-favicon-180x180.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "chambre-de-commerce-du-montreal-metropolitain": {
   "source": "https://www.ccmm.ca/feuil/themes/assets/img/favicon/CCMM/apple-icon-180x180.png",
@@ -357,11 +364,13 @@
  },
  "communautique": {
   "source": "https://cdn-ilclapl.nitrocdn.com/pFsGTaaUgdBJQAMWnGOFUCmyFieeyThM/assets/images/optimized/rev-9e16c0e/www.communautique.quebec/wp-content/uploads/2019/03/communautique_logo_C_RGB.png",
-  "px": 1103
+  "px": 1103,
+  "last": true
  },
  "concordia-university": {
   "source": "https://www.concordia.ca/etc/designs/concordia/clientlibs/img/favicons/apple-touch-icon.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "congruence-therapeutics": {
   "source": "https://congruencetx.com/wp-content/uploads/2023/01/logo-symbol-180.png",
@@ -397,7 +406,8 @@
  "cqdm": {
   "source": "https://cqdm.org/wp-content/themes/cqdm.org/assets/favicon/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "cqib": {
   "source": "https://cqib.org/favicon.png",
@@ -434,7 +444,8 @@
  "cts": {
   "source": "https://ctssante.com/wp-content/uploads/CTS-AllWhite.png",
   "px": 2850,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "cybereco": {
   "source": "https://cybereco.ca/wp-content/uploads/cropped-cybereco_logo_only-180x180.png",
@@ -464,7 +475,8 @@
  },
  "dana-tm4": {
   "source": "https://www.danatm4.com/images/apple-touch-icon.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "dcbel": {
   "source": "https://dcbel.energy/api/media/file/favicon.png",
@@ -512,7 +524,8 @@
  "dispersa": {
   "source": "https://dispersa.ca/",
   "px": 558,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "distech-controls": {
   "source": "https://www.google.com/s2/favicons?domain=www.distech-controls.com&sz=128",
@@ -520,7 +533,8 @@
  },
  "district-3": {
   "source": "https://cdn.prod.website-files.com/669eaf79c66ae7f2040f1444/67577daceb1010b88eb07a03_256.png",
-  "px": 256
+  "px": 256,
+  "last": true
  },
  "dobson-centre-for-entrepreneurship": {
   "source": "https://www.mcgill.ca/dobson/sites/all/themes/moriarty/images/logo-red.svg",
@@ -536,7 +550,8 @@
  },
  "dyze-design": {
   "source": "https://dyzedesign.com/wp-content/uploads/2016/12/DYZE_logo_invert_RGB_AI.png",
-  "px": 958
+  "px": 958,
+  "last": true
  },
  "ecofuel": {
   "source": "https://fondsecofuel.ca/wp-content/uploads/2021/01/cropped-FONDS_sigle-02-180x180.png",
@@ -550,7 +565,8 @@
  "ecole-nationale-d-aerotechnique": {
   "source": "https://www.ena.ca/assets/icons/ena/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "ecotech-quebec": {
   "source": "https://www.ecotechquebec.com/wp-content/themes/ecotechquebec.com/assets/favicon/apple-touch-icon.png",
@@ -577,7 +593,8 @@
  },
  "emovi": {
   "source": "https://emovi.ca/wp-content/uploads/2021/04/cropped-favicon-180x180.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "enerkem": {
   "source": "https://enerkem.com/hubfs/favicon.ico",
@@ -614,7 +631,8 @@
  "ets": {
   "source": "https://www.etsmtl.ca/assets/ico/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "evlo-energy-storage": {
   "source": "https://evloenergy.com/wp-content/uploads/2025/01/favicon-2-400x400-1-300x300.png",
@@ -666,7 +684,8 @@
  "fondaction": {
   "source": "https://www.fondaction.com/wp-content/themes/Fondaction-WP/assets/img/IconeFondaction500x500.png",
   "px": 500,
-  "full": true
+  "full": true,
+  "last": true
  },
  "fonds-de-recherche-du-quebec": {
   "source": "https://frq.gouv.qc.ca/app/themes/webit/apple-touch-icon.png",
@@ -692,7 +711,8 @@
  "framework-venture-partners": {
   "source": "https://framework.vc/favicon.ico",
   "px": 256,
-  "full": true
+  "full": true,
+  "last": true
  },
  "front-row-ventures": {
   "source": "https://frontrow.ventures/favicon.png",
@@ -708,7 +728,8 @@
  },
  "genia-photonics": {
   "source": "https://www.geniaphotonics.com/wp-content/uploads/2024/08/logo-genia.png",
-  "px": 245
+  "px": 245,
+  "last": true
  },
  "genome-quebec": {
   "source": "https://genomequebec.com/wp-content/uploads/2023/09/cropped-favicon-32x32-1-180x180.png",
@@ -762,16 +783,19 @@
  "hec-montreal": {
   "source": "https://www.hec.ca/sites/default/files/favicons/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "hedhofis": {
   "source": "https://www.hedhofis.com/hubfs/Favicon_noir-1.png",
-  "px": 500
+  "px": 500,
+  "last": true
  },
  "hexoskin": {
   "source": "https://hexoskin.com/cdn/shop/t/240/assets/LogoFooter2019-2_360x.png?v=24892313741395554331798068806",
   "px": 360,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "heylist": {
   "source": "https://cdn.prod.website-files.com/655e6165fecddb5908ff496a/65da3f16492f48f786fe4f94_webclip-2.png",
@@ -790,7 +814,8 @@
  "hopper": {
   "source": "https://hopper.com/",
   "px": 365,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "humanitas-solutions": {
   "source": "https://static.wixstatic.com/shapes/12e8ea_f5acd0a4fdfa4990b52a02fb3367423a.svg",
@@ -803,7 +828,8 @@
  "inedi": {
   "source": "https://inedi.ca/wp-content/uploads/2026/04/cropped-logo_inedi-180x180.webp",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "inerjys": {
   "source": "https://images.squarespace-cdn.com/content/v1/5bd87da9f4e53107c8907608/1543509433846-I896FGS9MNQQ046C87OS/favicon.ico?format=100w",
@@ -816,7 +842,8 @@
  "innocap": {
   "source": "https://www.innocap.com/wp-content/uploads/LOGO_innocap_favicon.png",
   "px": 800,
-  "full": true
+  "full": true,
+  "last": true
  },
  "innodal": {
   "source": "https://innodal.com/wp-content/uploads/2020/02/cropped-logo-innodal-180x180.png",
@@ -824,11 +851,13 @@
  },
  "innovobot": {
   "source": "https://www.innovobot.com/wp-content/uploads/2022/05/Innovobot-logo-horizontal-Inverse-bleu-3.svg",
-  "px": 252
+  "px": 252,
+  "last": true
  },
  "inovia-capital": {
   "source": "https://www.inovia.vc/",
-  "px": 339
+  "px": 339,
+  "last": true
  },
  "inrs-armand-frappier-sante-biotechnologie": {
   "source": "https://inrs.ca/wp-content/themes/inrs/favicon.ico",
@@ -846,7 +875,8 @@
  "institut-transmedtech": {
   "source": "https://transmedtech.org/wp-content/uploads/2023/02/cropped-favicon-itmt-2-180x180.png",
   "px": 180,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "intelerad": {
   "source": "https://www.intelerad.com/en/wp-content/uploads/sites/2/2024/05/cropped-Intelerad-Symbol-Container-Maroon-180x180.png",
@@ -864,7 +894,8 @@
  "iric": {
   "source": "https://www.iric.ca/icons-5fc000445431f2b99690e48a0241415d/apple-touch-icon-180x180.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "isaac-instruments": {
   "source": "https://cdn-ileopna.nitrocdn.com/fYCRufemTWSGTHFIbIVSxkzYSKUfEiHn/assets/images/optimized/rev-7a8df34/www.isaacinstruments.com/wp-content/uploads/2022/06/cropped-Logo_ISAAC_Blue_Square-Icon_100-180x180.png",
@@ -906,7 +937,8 @@
  },
  "keatext": {
   "source": "https://www.keatext.ai/wp-content/uploads/2021/11/favicon.ico",
-  "px": 256
+  "px": 256,
+  "last": true
  },
  "keel-infrastructure": {
   "source": "https://www.keelinfra.com/favicon/apple-touch-icon.png",
@@ -962,7 +994,8 @@
  "lawzero": {
   "source": "https://lawzero.org/sites/default/themes/lawzero_v1/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "leomed": {
   "source": "https://cdn.prod.website-files.com/60c955ffecaa4f28bc1a8d8f/60e498be6f4278b4e3b35998_leomed%20touch%20icon%20256.png",
@@ -979,7 +1012,8 @@
  },
  "libro": {
   "source": "https://librorez.com/wp-content/uploads/2025/05/Libro-Logo-Green.svg",
-  "px": 300
+  "px": 300,
+  "last": true
  },
  "lightspeed": {
   "source": "https://www.lightspeedhq.com/apple-touch-icon.png?v=2",
@@ -987,7 +1021,8 @@
  },
  "lion-electric": {
   "source": "https://lionlion.ca/wp-content/uploads/2024/11/LION_New_Logo_Vertical-scaled.png",
-  "px": 2560
+  "px": 2560,
+  "last": true
  },
  "lmpg": {
   "source": "https://www.lmpg.com/build/assets/favicon-rilZ-gsD.png",
@@ -1026,7 +1061,8 @@
  "lumira-ventures": {
   "source": "https://www.lumiraventures.com/wp-content/themes/lumira_ventures/assets/images/favicon/apple-touch-icon.png",
   "px": 120,
-  "full": true
+  "full": true,
+  "last": true
  },
  "lyft-urban-solutions": {
   "source": "https://lyfturbansolutions.com/assets/images/favicons/apple-touch-icon.png",
@@ -1034,7 +1070,8 @@
  },
  "maison-de-l-innovation-sociale": {
   "source": "https://maison-innovation-sociale.s3.bhs.io.cloud.ovh.net/2025/03/cropped-mis-logo-180x180.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "maket": {
   "source": "https://framerusercontent.com/images/GEySMg4mfFwqwdTY87vByxxj5Q.png",
@@ -1047,15 +1084,18 @@
  },
  "mcgill-engine-centre": {
   "source": "https://www.mcgill.ca/dobson/sites/all/themes/moriarty/images/logo-red.svg",
-  "px": 300
+  "px": 300,
+  "last": true
  },
  "mcgill-university": {
   "source": "https://www.mcgill.ca/dobson/sites/all/themes/moriarty/images/logo-red.svg",
-  "px": 300
+  "px": 300,
+  "last": true
  },
  "mcgill-ventures": {
   "source": "https://www.mcgillvc.ca/favicon.ico?favicon.cf42229f.ico",
-  "px": 256
+  "px": 256,
+  "last": true
  },
  "mecademic-robotics": {
   "source": "https://www.google.com/s2/favicons?domain=mecademic.com&sz=128",
@@ -1073,12 +1113,14 @@
  "medteq": {
   "source": "https://www.medteq.ca/wp-content/uploads/fbrfg/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "microcredit-montreal": {
   "source": "https://microcreditmontreal.ca/wp-content/uploads/microcredit_theme_media/cropped-Logo_MicroCredit_M_Siteicon-180x180.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "microsoft-research-montreal": {
   "source": "https://www.microsoft.com/favicon.ico",
@@ -1093,7 +1135,8 @@
  "mila-ventures": {
   "source": "https://mila.quebec/sites/default/themes/mila_v1/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "milestone-pharmaceuticals": {
   "source": "https://milestonepharma.com/wp-content/uploads/2019/05/favicon-milestonepharma.png",
@@ -1106,7 +1149,8 @@
  },
  "millenium-quebecor": {
   "source": "https://millenium.umontreal.ca/wp-content/uploads/2020/09/cropped-ceum_favicon-180x180.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "mistplay": {
   "source": "https://cdn.prod.website-files.com/5f0ca36cf0757c5e00e2ee0a/602564c191fb1c2a20daf460_mistplay-icon-square.jpg",
@@ -1119,12 +1163,14 @@
  },
  "mkb": {
   "source": "https://www.mkbandco.com/wp-content/uploads/2023/03/cropped-MKB-favicon-512-180x180.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "mmode": {
   "source": "https://cdn.prod.website-files.com/64c814590210b659ed8ffc51/64c814590210b659ed8ffc7e_favicon-256.svg",
   "px": 256,
-  "full": true
+  "full": true,
+  "last": true
  },
  "monteregie-economique": {
   "source": "https://monteregieeconomique.com/wp-content/uploads/2023/03/cropped-favicon-180x180.png",
@@ -1153,7 +1199,8 @@
  },
  "morphocell-technologies": {
   "source": "https://static.wixstatic.com/media/14821b_632979ccd0ab49429b178614ebe57cd8~mv2.png/v1/fill/w_253,h_61,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_morphocell.png",
-  "px": 253
+  "px": 253,
+  "last": true
  },
  "motsai": {
   "source": "https://motsai.com/wp-content/uploads/2025/11/favicon-1.svg",
@@ -1221,12 +1268,14 @@
  "noze": {
   "source": "https://cdn.prod.website-files.com/68caa5662c5043080c6bd4d7/6904cb00407aa964c209664a_Webclip.jpg",
   "px": 256,
-  "full": true
+  "full": true,
+  "last": true
  },
  "numana": {
   "source": "https://numana.tech/wp-content/uploads/2025/03/icon-new-300x300.jpg",
   "px": 300,
-  "full": true
+  "full": true,
+  "last": true
  },
  "nurau": {
   "source": "https://cdn.prod.website-files.com/691e1fbf036b91f4f9b196d3/6932f7331d044fdda11fa652_favicon-256.png",
@@ -1283,7 +1332,8 @@
  "paraito": {
   "source": "https://paraito.ca/assets/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "payfacto": {
   "source": "https://payfacto.com/wp-content/themes/penega-child/favicon.ico",
@@ -1296,7 +1346,8 @@
  },
  "persistence-capital-partners": {
   "source": "https://images.squarespace-cdn.com/content/v1/599b19729f74567d6f97e181/1508378255542-9CL1O13Q569XU0TQI58H/favicon.ico?format=100w",
-  "px": 100
+  "px": 100,
+  "last": true
  },
  "photon-etc": {
   "source": "https://www.photonetc.com/wp-content/uploads/2025/12/cropped-favicon-180x180.png",
@@ -1309,7 +1360,8 @@
  "pme-mtl": {
   "source": "https://pmemtl.com/assets/favicons/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "policybook": {
   "source": "https://policybook.com/favicon.svg",
@@ -1354,7 +1406,8 @@
  },
  "propolys": {
   "source": "https://www.polymtl.ca/propolys/profiles/portail/themes/custom/theme_polytechnique/boilerplate/img/header/Logo_Poly_mobile.png",
-  "px": 100
+  "px": 100,
+  "last": true
  },
  "propulsion-quebec": {
   "source": "https://propulsionquebec.com/apple-icon.png",
@@ -1385,7 +1438,8 @@
  "rbot9": {
   "source": "https://rbot9.com/wp-content/uploads/2026/07/cropped-2-180x180.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "reaction-dynamics": {
   "source": "https://www.datocms-assets.com/166697/1761669745-favicon.ico?auto=format&h=96&w=96",
@@ -1401,7 +1455,8 @@
  },
  "real-ventures": {
   "source": "https://realventures.com/favicon.png?v=real-r",
-  "px": 96
+  "px": 96,
+  "last": true
  },
  "receptiv": {
   "source": "https://www.getreceptiv.com/icon.png?icon.12ch20awh9i04.png?dpl=dpl_8oRjuKzaJo8XFpGZ82TnDJskrTKf",
@@ -1460,7 +1515,8 @@
  },
  "scale-ai": {
   "source": "https://www.scaleai.ca/wp-content/uploads/2025/08/scale_ai_rgb_header.png",
-  "px": 497
+  "px": 497,
+  "last": true
  },
  "scopia-surgical": {
   "source": "https://images.squarespace-cdn.com/content/v1/66edb643747007516e8654f8/24f13dcf-74f0-4ea8-b361-1e9ee8c44272/favicon.ico?format=100w",
@@ -1517,7 +1573,8 @@
  "sportlogiq": {
   "source": "https://www.sportlogiq.com/wp-content/uploads/2023/03/cropped-Secondary-Mark-180x180.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "startupfest": {
   "source": "https://www.startupfest.com/assets/images/logo-nav-mobile.png",
@@ -1543,7 +1600,8 @@
  },
  "tandemlaunch": {
   "source": "https://www.tandemlaunch.com/",
-  "px": 752
+  "px": 752,
+  "last": true
  },
  "technocompetences": {
   "source": "https://www.technocompetences.qc.ca/wp-content/uploads/2025/12/cropped-TC-Favicon-180x180.png",
@@ -1563,7 +1621,8 @@
  "telesystem": {
   "source": "https://telesystem.ca/wp-content/uploads/2023/04/favicon.jpg",
   "px": 78,
-  "full": true
+  "full": true,
+  "last": true
  },
  "teralys-capital": {
   "source": "https://www.teralyscapital.com/_emdash/api/media/file/01KRGKB6VW6V3KKTHKQJ1NH0XK.png",
@@ -1576,16 +1635,19 @@
  "terrox": {
   "source": "https://lavaleconomique.com/wp-content/themes/laval-eco/images/favicons/apple-touch-icon.png",
   "px": 180,
-  "full": true
+  "full": true,
+  "last": true
  },
  "the-neuro": {
   "source": "https://www.mcgill.ca/neuro/files/neuro/moriarty_logo.png",
-  "px": 1741
+  "px": 1741,
+  "last": true
  },
  "thorasys": {
   "source": "https://images.squarespace-cdn.com/content/v1/68e6874998aed174eeb6179b/17716203-698e-45fb-9c50-3dbdab6003c5/THORASYS-logo-WEB-Y.png",
   "px": 1802,
-  "dark": true
+  "dark": true,
+  "last": true
  },
  "thryv-therapeutics": {
   "source": "https://images.squarespace-cdn.com/content/v1/5e6153344479f8487b130068/e25ad200-42cf-4ad2-8063-a66a53230e61/favicon.ico?format=100w",
@@ -1639,7 +1701,8 @@
  "uqam": {
   "source": "https://gabarit-adaptatif.uqam.ca/2014/css/image/favicon/favicon_uqam.ico",
   "px": 256,
-  "full": true
+  "full": true,
+  "last": true
  },
  "valital": {
   "source": "https://cdn.prod.website-files.com/68eb7734270c128f8f5c4d7d/69663d0f36a07682b960b8b8_5f301385d36994f08903c599_Webclip.jpg",
@@ -1675,7 +1738,8 @@
  },
  "volt-age": {
   "source": "https://www.concordia.ca/etc/designs/concordia/clientlibs/img/favicons/apple-touch-icon.png",
-  "px": 180
+  "px": 180,
+  "last": true
  },
  "w-investments": {
   "source": "https://winvestments.ca/wp-content/uploads/cropped-favicon-W-180x180.jpg",
@@ -1690,7 +1754,8 @@
  "wavo": {
   "source": "https://images.squarespace-cdn.com/content/v1/57d71341b8a79beafe199863/1525119729075-GFPWI13Q51L32JDAI8X0/favicon.ico?format=100w",
   "px": 100,
-  "full": true
+  "full": true,
+  "last": true
  },
  "wealthica": {
   "source": "https://wealthica.com/assets/img/meta/icon.png",
