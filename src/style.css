@@ -104,8 +104,6 @@ dl { margin-top: 24px; display: grid; gap: 16px; } dt, h3 { font-size: 13px; fon
 h3 { margin: 26px 0 6px; } .near { margin: 0 -10px; } .near .row { padding: 8px 10px; border-radius: 12px; grid-template-columns: 34px 1fr; transition: background .15s; } .near .tile { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; } .near .name { font-size: 14.5px; } .who + .near { margin-top: 16px; }
 .edit { margin-top: 24px; color: var(--quiet); }
 
-dialog { margin: auto; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); border: 0; padding: 26px; background: var(--card); color: var(--ink); border-radius: 20px; box-shadow: var(--lift); font-size: 15px; } dialog[open] { animation: pop .22s var(--out); } @keyframes pop { from { opacity: 0; transform: scale(.97); } } dialog::backdrop { background: rgb(11 18 32 / .4); }
-dialog form { float: right; margin: -10px -10px 0 0; } dialog p { color: var(--soft); margin-top: 10px; } dialog a { color: var(--ink); font-weight: 600; } #key { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin-top: 4px; }
 
 @media (hover: hover) and (pointer: fine) {
   .icon:not(:disabled):hover, #tools button:hover, #share:hover, .near .row:hover { background: var(--wash); } .chip:not([aria-pressed=true]):hover, #view:hover, #clear:hover { background: var(--wash); } .list #view:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }

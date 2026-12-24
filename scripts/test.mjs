@@ -76,7 +76,7 @@ const themes = async () => {
   const look = () => p.evaluate(() => document.documentElement.dataset.theme), day = await land();
   eq('follows the system: light', await look(), 'light'); await p.locator('#theme').click(); eq('theme button', await look(), 'dark'); const icon = async () => { await p.waitForTimeout(350); return p.evaluate(() => ['sun', 'moon'].filter(c => getComputedStyle(document.querySelector('#theme .' + c)).opacity === '1').join()); }; eq('dark mode shows a sun', await icon(), 'sun'); await p.locator('#theme').click(); eq('the sun brings back the light', await look(), 'light'); eq('light mode shows a moon', await icon(), 'moon'); await p.locator('#theme').click(); yes('the map changes too', await land() !== day);
   await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready); eq('the choice is remembered', await look(), 'dark');
-  await p.locator('#info').click(); yes('about opens', await p.locator('#about').isVisible()); await p.keyboard.press('Escape'); eq('and closes', await p.locator('#about').isVisible(), false); await p.context().close();
+  eq('the GitHub icon opens the repo', await p.locator('#code').evaluate(e => [e.href, e.target]), ['https://github.com/OlivierCesar/montreal-startup-map', '_blank']); await p.context().close();
   const d = await open('', { colorScheme: 'dark' }); eq('follows the system: dark', await d.evaluate(() => document.documentElement.dataset.theme), 'dark');
   const lit = () => d.evaluate(() => [0, 2].map(i => window.__map.getPaintProperty(`cell-1-${i}-2`, 'fill-opacity')[4] > 0)); eq('colour shows for every type', await lit(), [true, true]);
   await d.locator('.chip[data-type=vc]').click(); eq('and follows the type filter', await lit(), [false, true]); await d.context().close();
@@ -131,7 +131,7 @@ const phone = async () => {
   for (const [w, h] of [[390, 844], [360, 640]]) {
     const p = await open('', { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     eq(`${w}px: no sideways scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    yes(`${w}px: touch targets are 40px or more`, await p.evaluate(() => [...document.querySelectorAll('#types button, #area label, #tools button, #bar button')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 40)));
+    yes(`${w}px: touch targets are 40px or more`, await p.evaluate(() => [...document.querySelectorAll('#types button, #area label, #tools button, #bar button, #code')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 40)));
     yes(`${w}px: filters do not overlap`, await p.evaluate(() => { const r = [...document.querySelectorAll('#area, #more')].map(e => e.getBoundingClientRect()); return r[1].left >= r[0].right && r[1].right <= innerWidth - 10; }));
     await p.locator('#more').tap(); await p.waitForTimeout(250); const box = await p.locator('#panel').boundingBox(); yes(`${w}px: every toggle fits in the panel`, box.x >= 0 && box.x + box.width <= w && box.y + box.height <= h && await p.evaluate(() => { const e = document.querySelector('#panel'), all = [...e.querySelectorAll('.chip, #order')]; return all.length === 8 && e.scrollHeight <= e.clientHeight + 1 && all.every(c => c.scrollWidth <= c.clientWidth + 1 && c.offsetHeight >= 44); }));
     await p.locator('.chip[data-type=vc]').tap(); await p.locator('.chip[data-type=lab]').tap(); eq(`${w}px: two toggles, one visit`, [await count(p), await p.locator('#more b').textContent()], [island.filter(o => ['vc', 'lab'].includes(o.type)).length, '2']); yes(`${w}px: the button still fits`, await p.evaluate(() => document.querySelector('#more').getBoundingClientRect().right <= innerWidth - 10));
@@ -203,7 +203,7 @@ const resize = async () => {
   for (let width = 1500; width >= 320; width -= 10) {
     await p.setViewportSize({ width, height: 860 });
     const r = await p.evaluate(() => { const box = e => e.getBoundingClientRect(), $ = s => document.querySelector(s), row = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(box), clear = l => l.every((a, i) => !i || a.left >= l[i - 1].right + 3);
-      const t = $('#types'); return { row: clear(row('#area, #more')) && box($('#more')).right <= innerWidth - 10, chips: t.scrollWidth <= t.clientWidth + 1, clear: clear(row('.chip, #order')), bar: clear(row('#bar > *')), search: box($('#find')).width, edge: Math.round(innerWidth - box($('#area')).right), high: box($('.chip')).height, page: document.documentElement.scrollWidth <= innerWidth, icons: Math.round(innerWidth - box($('#info')).right) }; });
+      const t = $('#types'); return { row: clear(row('#area, #more')) && box($('#more')).right <= innerWidth - 10, chips: t.scrollWidth <= t.clientWidth + 1, clear: clear(row('.chip, #order')), bar: clear(row('#bar > *')), search: box($('#find')).width, edge: Math.round(innerWidth - box($('#area')).right), high: box($('.chip')).height, page: document.documentElement.scrollWidth <= innerWidth, icons: Math.round(innerWidth - box($('#code')).right) }; });
     if (!((width < 760 ? r.row : r.chips && r.clear) && r.bar && r.page && r.search >= (width < 380 ? 130 : 180) && r.icons < 30)) bad.push([width, r]);
     if (width >= 760) gap.add(r.edge); high.add(Math.round(r.high));
   }

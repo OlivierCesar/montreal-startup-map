@@ -57,7 +57,6 @@ function chip(label, t, onclick) {
 const pick = f => { f(); state.org = state.place = null; update(); $('list').scrollTo(0, 0); };
 const all = chip('All', null, () => pick(() => state.types.clear()));
 const chips = TYPES.map(t => chip(t.label, t, () => pick(() => { state.types.has(t.id) ? state.types.delete(t.id) : state.types.add(t.id); if (state.types.size === TYPES.length) state.types.clear(); })));
-$('key').append(...TYPES.map(t => tint(make('li', { className: 'dot', textContent: t.one }), t)));
 let map = null, shown = [], lastRow = null;
 
 function tile(o) {
@@ -295,8 +294,6 @@ $('view').onclick = () => { setList(!state.list); if (phone.matches) dockSheet.t
 $('fold').onclick = () => { setFold(!document.body.classList.contains('fold')); if (phone.matches) dockSheet.to(rest()); };
 $('before').onclick = () => step(-1); $('after').onclick = () => step(1); $('close').onclick = close;
 $('share').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; } catch { $('share').textContent = 'Copy it from the address bar'; } };
-$('info').onclick = () => $('about').showModal();
-$('about').addEventListener('click', e => { if (e.target === $('about')) $('about').close(); });
 $('home').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); Object.assign(state, { area: 'montreal', types: new Set(), q: '', by: null, sort: 'near', list: false, org: null, place: null, view: null }); update({ push: true, camera: true }); if (phone.matches) dockSheet.to(rest()); };
 $('add').href = issue();
 const dress = t => { document.documentElement.dataset.theme = t; const l = t === 'dark' ? 'Use the light theme' : 'Use the dark theme'; $('theme').setAttribute('aria-label', l); $('theme').title = l; map?.setTheme(t); };
@@ -304,7 +301,6 @@ $('theme').onclick = () => { const t = document.documentElement.dataset.theme ==
 onSystemTheme(dress); dress(theme());
 addEventListener('popstate', () => { read(); update(); if (phone.matches) dockSheet.to(state.list ? 'full' : rest()); if (state.org) { toCard(state.org); map?.showOrg(byId.get(state.org)); } });
 addEventListener('keydown', e => {
-  if ($('about').open) return;
   const at = document.activeElement, typingIn = /INPUT|TEXTAREA|SELECT/.test(at.tagName);
   if (at === $('q') && hintKey(e)) return;
   if (e.key === 'Escape' && $('panel').classList.contains('on')) { panel(false); $('more').focus(); return; }
