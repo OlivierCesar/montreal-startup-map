@@ -46,12 +46,12 @@ const desktop = async () => {
   await p.locator('#q').fill('ecole des ent'); await p.waitForFunction(() => document.querySelector('#count').textContent.startsWith('1 organization ')); passed++;
   eq('search ignores accents', await p.locator('#list .name').first().textContent(), 'École des entrepreneurs du Québec');
   yes('search in the address', params(p).includes('q=ecole'));
-  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); eq('picking a name empties the search', await p.locator('#q').inputValue(), '');
   eq('keyboard opens the card', await p.locator('#detail h2').textContent(), 'École des entrepreneurs du Québec'); eq('focus moves to the card', await p.evaluate(() => document.activeElement.tagName), 'H2');
   yes('neighbours in the building', await p.locator('#detail .near').first().locator('.row').count() > 4);
   yes('edit link goes to GitHub issues', (await p.locator('.edit a').getAttribute('href')).startsWith('https://github.com/OlivierCesar/montreal-startup-map/issues/new?title='));
   yes('its card is marked in the strip', await p.locator('.org.sel .name').textContent() === 'École des entrepreneurs du Québec');
-  const link = p.url(); await p.keyboard.press('Escape'); eq('Escape closes', await p.locator('#detail').isHidden(), true); eq('focus returns to the row', await p.evaluate(() => document.activeElement.className), 'row');
+  const link = p.url(); await p.keyboard.press('Escape'); eq('Escape closes', await p.locator('#detail').isHidden(), true); eq('focus returns to the search', await p.evaluate(() => document.activeElement.id), 'q'); await p.locator('#list .row').first().click(); await p.keyboard.press('Escape'); eq('or to the row it came from', await p.evaluate(() => document.activeElement.className), 'row'); await p.goBack(); await p.goBack();
   await p.goBack(); eq('browser Back reopens', await p.locator('#detail').isVisible(), true);
   const s = await open(link.slice(base.length)); eq('shared link restores the card', await s.locator('#detail h2').textContent(), 'École des entrepreneurs du Québec'); await s.context().close();
   await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready);
@@ -74,7 +74,7 @@ const desktop = async () => {
 const themes = async () => {
   const p = await open('', { colorScheme: 'light' }), land = () => p.evaluate(() => window.__map.getPaintProperty('bg', 'background-color'));
   const look = () => p.evaluate(() => document.documentElement.dataset.theme), day = await land();
-  eq('follows the system: light', await look(), 'light'); await p.locator('#theme').click(); eq('theme button', await look(), 'dark'); yes('the map changes too', await land() !== day);
+  eq('follows the system: light', await look(), 'light'); await p.locator('#theme').click(); eq('theme button', await look(), 'dark'); const icon = async () => { await p.waitForTimeout(350); return p.evaluate(() => ['sun', 'moon'].filter(c => getComputedStyle(document.querySelector('#theme .' + c)).opacity === '1').join()); }; eq('dark mode shows a sun', await icon(), 'sun'); await p.locator('#theme').click(); eq('the sun brings back the light', await look(), 'light'); eq('light mode shows a moon', await icon(), 'moon'); await p.locator('#theme').click(); yes('the map changes too', await land() !== day);
   await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready); eq('the choice is remembered', await look(), 'dark');
   await p.locator('#info').click(); yes('about opens', await p.locator('#about').isVisible()); await p.keyboard.press('Escape'); eq('and closes', await p.locator('#about').isVisible(), false); await p.context().close();
   const d = await open('', { colorScheme: 'dark' }); eq('follows the system: dark', await d.evaluate(() => document.documentElement.dataset.theme), 'dark');
@@ -137,12 +137,45 @@ const phone = async () => {
     const cdp = await p.context().newCDPSession(p), touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: w / 2, y }] });
     const swipe = async (s, to, steps) => { const g = await p.locator(s + ' .grip').boundingBox(), y = g.y + 10; await touch('touchStart', y); for (let i = 1; i <= steps; i++) await touch('touchMove', y + (to - y) * i / steps); await touch('touchEnd'); };
     await swipe('#dock', 80, 10); await still('#dock', full); eq(`${w}px: swipe up opens the full list`, await p.locator('body.list').count(), 1);
-    await swipe('#dock', h - 20, 10); await still('#dock', peek); eq(`${w}px: swipe down shows the map again`, await p.locator('body.list').count(), 0);
+    await swipe('#dock', peek - 20, 10); await still('#dock', peek); eq(`${w}px: swipe down shows the map again`, await p.locator('body.list').count(), 0);
     await p.locator('#dock .grip').tap(); await still('#dock', full); await p.locator('#dock .grip').tap(); await still('#dock', peek); yes(`${w}px: the handle works by tap`, true);
+    const low = h - 72; await swipe('#dock', h - 5, 10); await still('#dock', low); eq(`${w}px: swipe down again hides the cards`, await p.locator('#fold').getAttribute('aria-expanded'), 'false');
+    await p.locator('#dock .grip').tap(); await still('#dock', peek); await p.locator('#fold').tap(); await still('#dock', low); yes(`${w}px: the button hides them too`, true); await p.locator('#fold').tap(); await still('#dock', peek);
+    await p.locator('#q').tap(); await p.locator('#q').pressSequentially('saint-lau'); const pop = await p.locator('#hints').boundingBox(); yes(`${w}px: suggestions fit the screen`, pop.x >= 0 && pop.x + pop.width <= w && pop.y + pop.height <= h);
+    yes(`${w}px: suggestions are easy to tap`, await p.evaluate(() => [...document.querySelectorAll('.hint-row')].every(e => e.offsetHeight >= 44))); await p.locator('.hint-row', { hasText: 'boulevard Saint-Laurent' }).tap(); eq(`${w}px: a tap picks a street`, await count(p), street('Saint-Laurent').length); await p.locator('#clear').tap();
     await p.locator('#view').tap(); await still('#dock', full); await p.locator('#list .row').nth(3).tap(); await still('#detail', half); yes(`${w}px: tap opens the card`, await p.locator('#detail h2').isVisible());
     await swipe('#detail', 30, 10); await still('#detail', 12); await swipe('#detail', h - 5, 10); await p.waitForFunction(() => document.querySelector('#detail').hidden); yes(`${w}px: swipe down closes the card`, true);
     await p.locator('#list .row').nth(2).tap(); await still('#detail', half); await p.locator('#close').tap(); eq(`${w}px: close button`, await p.locator('#detail').isHidden(), true); await p.context().close();
   }
+};
+const street = s => island.filter(o => o.address.split(',')[0].endsWith(' ' + s));
+// Suggestions while typing, and the bottom bar that folds.
+const suggest = async () => {
+  const p = await open(), ask = async t => { await p.locator('#q').fill(''); await p.locator('#q').pressSequentially(t); return p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#hints > div')].map(g => [g.firstChild.textContent, [...g.querySelectorAll('.name')].map(n => n.textContent)]))); };
+  const la = await ask('la'); eq('"la" gives three groups, in order', Object.keys(la), ['Names', 'Sectors', 'Streets']);
+  yes('names that start with it come first', la.Names.every(n => /^la/i.test(n))); eq('the busiest street comes first', la.Streets[0], 'boulevard Saint-Laurent'); eq('the letters are marked', await p.locator('.hint-row mark').first().textContent(), 'La');
+  eq('sectors', (await ask('rob')).Sectors, ['Robotics']); eq('accents and capitals do not matter', [(await ask('ECOLE DES ENT')).Names[0], (await ask('decarie')).Streets[0]], ['École des entrepreneurs du Québec', 'boulevard Décarie']);
+  eq('several words: only close matches', (await ask('st-l')).Streets, ['boulevard Saint-Laurent']); eq('St- means Saint-', (await ask('st-laurent')).Streets[0], 'boulevard Saint-Laurent'); eq('one street, however it is spelled', (await ask('maisonneuve ouest')).Streets.length, 1);
+  await ask('zzzz'); eq('nothing to suggest, no box', await p.locator('#hints').isVisible(), false);
+  await ask('robotics'); await p.locator('.hint-row', { hasText: /^Robotics/ }).click(); eq('a sector filters exactly', await count(p), island.filter(o => o.sector === 'Robotics').length); yes('and is in the address', params(p).includes('sector=robotics')); eq('its name stays in the box', await p.locator('#q').inputValue(), 'Robotics'); eq('the box closes', await p.locator('#hints').isVisible(), false);
+  yes('the camera goes there', await p.evaluate(() => window.__map.isMoving())); await settle(p);
+  const s = await open(params(p)); eq('a shared link keeps the sector', await count(s), await count(p)); await s.context().close();
+  await ask('saint-laurent'); await p.locator('.hint-row', { hasText: 'boulevard Saint-Laurent' }).click(); eq('a street filters exactly', await count(p), street('Saint-Laurent').length); await settle(p);
+  yes('all its pins are in view', await p.evaluate(async () => (await window.__map.getSource('orgs').getData()).features.map(f => window.__map.project(f.geometry.coordinates)).every(q => q.x > 0 && q.x < innerWidth && q.y > 120 && q.y < innerHeight - 224)));
+  await ask('labs'); await p.locator('.hint-row', { hasText: 'Labs & schools' }).click(); eq('a type presses its filter', await p.locator('.chip[data-type=lab]').getAttribute('aria-pressed'), 'true'); eq('and empties the box', await p.locator('#q').inputValue(), '');
+  await ask('kinova'); await p.keyboard.press('ArrowDown'); eq('the arrow keys choose', await p.locator('.hint-row[aria-selected=true]').count(), 1); await p.keyboard.press('Enter'); eq('a name off the island opens too', [await p.locator('#detail h2').textContent(), await count(p)], ['Kinova', orgs.length]); await p.keyboard.press('Escape');
+  await ask('robo'); await p.keyboard.press('Escape'); eq('Escape closes the box first', [await p.locator('#hints').isVisible(), await p.locator('#q').inputValue()], [false, 'robo']); await p.keyboard.press('Escape'); eq('then empties the search', await p.locator('#q').inputValue(), '');
+  await ask('robo'); await p.mouse.click(1300, 500); eq('a click elsewhere closes it', await p.locator('#hints').isVisible(), false);
+  await p.locator('#q').fill('la '); await p.waitForTimeout(200); eq('a space is not eaten while typing', await p.locator('#q').inputValue(), 'la '); await p.context().close();
+};
+const bar = async () => {
+  const f = await open('?area=greater'), top = () => f.locator('#dock').evaluate(e => Math.round(innerHeight - e.getBoundingClientRect().top)), rest = async () => { await f.waitForTimeout(600); await settle(f); };
+  const zoom = () => f.evaluate(() => window.__map.getZoom()), z = await zoom(); eq('the bar starts open', await top(), 224);
+  await f.locator('#fold').click(); await rest(); eq('the bar folds to one line', await top(), 56); eq('hidden cards are out of the tab order', await f.locator('#list .row').first().isVisible(), false); yes('the map uses the room', await zoom() > z + .05);
+  await f.locator('#view').click(); eq('the list still opens', await f.locator('#list .row').first().isVisible(), true); await f.locator('#view').click(); await rest(); eq('and folds back', await top(), 56);
+  await f.reload(); await f.waitForFunction(() => document.documentElement.dataset.ready); eq('it stays folded next time', await top(), 56);
+  await f.locator('#q').fill('zzzz'); await f.waitForSelector('#none:not([hidden])'); await rest(); eq('it opens to say nothing matches', await f.locator('#none').isVisible(), true); await f.locator('#clear').click(); await rest(); eq('then folds again', await top(), 56);
+  await f.locator('#fold').click(); await rest(); eq('and opens again', await top(), 224); yes('the map makes room', Math.abs(await zoom() - z) < .01); await f.context().close();
 };
 // Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches single buildings in two or three steps.
 const wide = async () => {
@@ -170,7 +203,7 @@ const wide = async () => {
   }));
 };
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
+const groups = { desktop, themes, suggest, bar, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

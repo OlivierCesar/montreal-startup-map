@@ -21,10 +21,10 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // Measured again when the screen or the direction of the map changes.
   const measure = bearing => home(PINNED, bearing, el.clientWidth, el.clientHeight, pad(false));
-  let wide = measure(view ? view[3] : CITY_NORTH);
+  let wide = measure(view ? view[3] : CITY_NORTH), limit = wide;
   const map = new maplibregl.Map({
     container: el, style: basemap(MAPS[theme], FONT, PLACES), minZoom: 6, maxZoom: 18,
-    transformConstrain: (c, z) => { const h = hold(wide, c, z); return { center: new maplibregl.LngLat(h.lng, h.lat), zoom: h.zoom }; },
+    transformConstrain: (c, z) => { const h = hold(limit, c, z); return { center: new maplibregl.LngLat(h.lng, h.lat), zoom: h.zoom }; },
     bearing: view ? view[3] : CITY_NORTH, attributionControl: false, pitchWithRotate: false, maxPitch: 0,
     ...(view ? { center: [view[0], view[1]], zoom: view[2] } : area === 'greater' ? { center: wide.center, zoom: wide.zoom } : { bounds: ISLAND, fitBoundsOptions: { bearing: CITY_NORTH, padding: pad() } }),
   });
@@ -43,8 +43,16 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   await new Promise((ok, fail) => { map.on('error', e => loaded ? console.warn(e.error) : fail(e.error)); map.once('load', ok); });
   loaded = true;
 
-  const frame = () => { const out = map.getZoom() < wide.zoom + .02; wide = measure(map.getBearing()); map.getSource('fog').setData(fog(wide)); map.jumpTo({ center: out ? wide.center : map.getCenter(), zoom: out ? wide.zoom : map.getZoom() }); };
+  const frame = () => { const out = map.getZoom() < wide.zoom + .02; limit = wide = measure(map.getBearing()); map.getSource('fog').setData(fog(wide)); map.jumpTo({ center: out ? wide.center : map.getCenter(), zoom: out ? wide.zoom : map.getZoom() }); };
   map.getSource('fog').setData(fog(wide)); map.on('resize', frame); map.on('rotateend', frame);
+  // The bottom bar opened or closed: the widest view changes size, so glide to it when you are there.
+  const refit = () => {
+    map.stop();
+    const was = wide, z = map.getZoom(); wide = measure(map.getBearing()); map.getSource('fog').setData(fog(wide));
+    if (z > Math.max(was.zoom, wide.zoom) + .02) { limit = wide; return; }
+    limit = was.zoom < wide.zoom ? was : wide; map.once('moveend', frame);
+    map.easeTo({ center: wide.center, zoom: wide.zoom, duration: still.matches ? 0 : 420, easing: t => 1 - (1 - t) ** 4 });
+  };
   map.addImage('pill', ...drawPill(RATIO));
   const sums = Object.fromEntries(TYPES.map((t, i) => [`t${i}`, ['+', ['get', `t${i}`]]]));
   map.addSource('orgs', { type: 'geojson', data: empty(), cluster: true, clusterRadius: 70, clusterMaxZoom: 14, clusterProperties: { n: ['+', ['get', 'n']], ...sums, pics: [['slice', ['concat', ['accumulated'], ['get', 'pics']], 0, PICS], ['get', 'pics']], more: [['slice', ['concat', ['accumulated'], ['get', 'more']], 0, PICS], ['get', 'more']] } });
@@ -136,8 +144,9 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
       properties: { place, id: g[0].id, type: g[0].type, mono: g[0].mono, pics: picsOf(g, false), more: picsOf(g, true), n: g.length, label: g.length > 1 ? g[0].address.split(',')[0] : g[0].name, ...Object.fromEntries(t.map((v, i) => [`t${i}`, v])) } };
   };
   const showOrg = o => o.place && go({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 15.4) }, 1000);
+  const glide = (c, duration = 1400) => map.easeTo({ center: c.center, zoom: c.zoom, duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4 });
   return {
-    map, go, showOrg,
+    map, go, showOrg, refit,
     view: () => { const c = map.getCenter(); return [c.lng.toFixed(4), c.lat.toFixed(4), map.getZoom().toFixed(2), Math.round(map.getBearing())]; },
     middle: () => { const c = map.getContainer(), [x, y] = shift(); return map.unproject([c.clientWidth / 2 + x, c.clientHeight / 2 + y]); },
     // `list` becomes pins. `all` is the same search without the type filter: its colour stays loaded, so types can fade in and out.
@@ -166,7 +175,13 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
       const p = map.project([o.lng, o.lat]), b = pad(), c = map.getContainer();
       if (p.x < b.left || p.y < b.top || p.x > c.clientWidth - b.right || p.y > c.clientHeight - b.bottom) go({ center: [o.lng, o.lat] }, 600);
     },
-    showArea(a, duration = 1400) { const c = a === 'greater' ? wide : map.cameraForBounds(ISLAND, { bearing: map.getBearing(), padding: pad() }); map.easeTo({ center: c.center, zoom: c.zoom, duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4 }); },
+    showArea(a, duration = 1400) { const c = a === 'greater' ? wide : map.cameraForBounds(ISLAND, { bearing: map.getBearing(), padding: pad() }); glide(c, duration); },
+    // Every pin of a search, as close as they fit.
+    showAll(list) {
+      const at = list.filter(o => o.place).map(o => [o.lng, o.lat]); if (!at.length) return;
+      const x = at.map(a => a[0]), y = at.map(a => a[1]);
+      glide(map.cameraForBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { bearing: map.getBearing(), padding: pad(), maxZoom: 15.4 }), 900);
+    },
   };
 }
 const empty = () => ({ type: 'FeatureCollection', features: [] });

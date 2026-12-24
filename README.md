@@ -10,9 +10,9 @@ A map of 401 startups, accelerators, investors, shared spaces, labs and support 
 - Filter by one or more types. The counts follow the area and the search.
 - Point at a group to list everyone in it with their logos. Click a name to open it.
 - See where each type gathers: the colour under the tiles is stronger where organizations of one type sit close together.
-- Browse the cards under the map, or open **List view** for all of them. Sort by nearest to the middle of the map, by name or by latest round.
+- Browse the cards under the map, fold that bar away with its arrow, or open **List view** for all of them. Sort by nearest to the middle of the map, by name or by latest round.
 - Use the light or dark theme. It follows your system until you choose.
-- Search by name, sector or street. Accents don't matter. Press `/` to jump to the search box.
+- Search by name, sector or street. Suggestions come in those three groups as you type; pick one to open the organization, or to see everyone in that sector or on that street. Accents don't matter, and `St-Laurent` finds `Saint-Laurent`. Press `/` to jump to the search box.
 - Open an organization to see its address, website, sources and, when one was found, its latest public funding round. The card also lists neighbours in the same building and nearby.
 - Share what you see: the address bar keeps the area, filters, search and open card.
 

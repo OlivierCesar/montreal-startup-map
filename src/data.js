@@ -26,6 +26,6 @@ export const orgs = raw.map(o => ({
 export const byId = new Map(orgs.map(o => [o.id, o]));
 export const month = d => new Date(d + '-15T12:00:00').toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }).replace('.', '');
 export function search(q) {
-  const words = plain(q).split(/\s+/).filter(Boolean);
+  const words = plain(q).replace(/\bst[ -](?=\S)/g, 'saint ').replace(/\bste[ -](?=\S)/g, 'sainte ').split(/\s+/).filter(Boolean);
   return o => words.every(w => o.hay.includes(w));
 }

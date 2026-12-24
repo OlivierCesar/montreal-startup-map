@@ -4,6 +4,7 @@
 
 | Part | Rule |
 |---|---|
+| Logo | A map pin with a seedling cut out: a startup, on a map. One colour, text on card, and the reverse in the dark. Also the browser tab icon |
 | Type | Source Serif 4 for names, titles and places; Geist for the interface; Geist Mono, small capitals, for labels and counts. All free |
 | Light | Canvas `#F0EEE6`, cards `#FAF9F5`, text `#141413`, hairline `#CCCBC8`, peach `#F5E3C7` for what is selected |
 | Dark | Canvas `#1A1A18`, cards `#262624`, text `#FAF9F5` |
@@ -15,6 +16,8 @@
 | Surfaces | Flat, hairlines, no shadows. 24 px cards, a dark footer, buttons rounded at the bottom only |
 | Widest view | Every organization just fits, on any screen. Fog in the shape of the screen closes the edges, under the pins |
 | Groups | A click goes deep: single buildings in two clicks from Montréal, three from Greater Montréal |
+| Search | Suggestions in three groups: names, sectors, streets. Peach behind the letters that match. The only soft shadow, because the box floats over everything |
+| Bottom bar | Folds down to its first line, and stays the way you left it |
 | Motion | Calm: the camera glides, drawings grow in. None with reduced motion |
 
 It mixes Anthropic (parchment, serif, flat), Vercel (mono labels) and Notion (the peach mark). The layout comes from [London Startup Map](https://londonstartupmap.com/). The other two versions, Grid and Scrapbook, are in commit `f1dc9b8`.

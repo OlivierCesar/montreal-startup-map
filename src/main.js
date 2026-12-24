@@ -3,6 +3,7 @@ import './style.css';
 import './look.css';
 import { orgs, byId, TYPES, typeOf, REPO, month, search, logoUrl } from './data.js';
 import { CITY_NORTH, createMap } from './map.js';
+import { fold, GROUPS, pieces, suggest } from './suggest.js';
 import { theme, setTheme, onSystemTheme } from './theme.js';
 
 const $ = id => document.getElementById(id);
@@ -13,12 +14,14 @@ const sorted = [...orgs].sort((a, b) => collator.compare(a.name, b.name));
 const tint = (e, t) => { e.style.setProperty('--c', t.color); e.style.setProperty('--k', t.ink); return e; };
 
 /* State lives in the address bar, so any view can be shared. */
-const state = { area: 'montreal', types: new Set(), q: '', sort: 'near', list: false, org: null, place: null, view: null };
+const state = { area: 'montreal', types: new Set(), q: '', by: null, sort: 'near', list: false, org: null, place: null, view: null };
 function read() {
   const p = new URLSearchParams(location.search);
   state.area = p.get('area') === 'greater' ? 'greater' : 'montreal';
   state.types = new Set((p.get('type') || '').split(',').filter(t => typeOf[t]));
   state.q = (p.get('q') || '').slice(0, 80);
+  // A sector or street picked from the suggestions: an exact filter, in place of the words.
+  state.by = GROUPS.sector.get(p.get('sector')) || GROUPS.street.get(p.get('street')) || null; if (state.by) state.q = '';
   state.sort = ['name', 'round'].includes(p.get('sort')) ? p.get('sort') : 'near';
   state.list = p.get('view') === 'list';
   state.org = byId.has(p.get('org')) ? p.get('org') : null;
@@ -33,6 +36,7 @@ function write(push) {
   if (state.area === 'greater') p.push('area=greater');
   if (state.types.size) p.push('type=' + TYPES.filter(t => state.types.has(t.id)).map(t => t.id).join(','));
   if (state.q) p.push('q=' + encodeURIComponent(state.q));
+  if (state.by) p.push(`${state.by.kind}=${encodeURIComponent(state.by.key)}`);
   if (state.sort !== 'near') p.push('sort=' + state.sort);
   if (state.list) p.push('view=list');
   if (state.org) p.push('org=' + state.org);
@@ -90,7 +94,7 @@ function place() {
 }
 
 function update({ push = false, camera = false } = {}) {
-  const match = search(state.q), found = sorted.filter(o => match(o)), here = found.filter(o => inArea(o));
+  const match = state.by ? o => state.by.ids.has(o.id) : search(state.q), found = sorted.filter(o => match(o)), here = found.filter(o => inArea(o));
   for (const { t, b, n } of chips) {
     const c = here.filter(o => o.type === t.id).length;
     n.textContent = c; b.setAttribute('aria-pressed', state.types.has(t.id)); b.classList.toggle('zero', !c);
@@ -100,21 +104,35 @@ function update({ push = false, camera = false } = {}) {
   place();
   const one = state.types.size === 1 ? TYPES.find(t => state.types.has(t.id)) : null;
   $('count').replaceChildren(`${shown.length.toLocaleString('en-CA')} ${one ? (shown.length === 1 ? one.short : one.many).toLowerCase() : shown.length === 1 ? 'organization' : 'organizations'}`, make('small', { textContent: ` · ${LABEL[state.sort]}` }));
-  $('clear').hidden = !state.types.size && !state.q;
+  $('clear').hidden = !state.types.size && !state.q && !state.by;
   $('sort').value = state.sort;
   document.querySelector(`#area input[value=${state.area}]`).checked = true;
-  if ($('q').value !== state.q) $('q').value = state.q;
+  const words = state.by ? state.by.label : state.q; if ($('q').value.trim() !== words) $('q').value = words;
   const beyond = found.filter(o => !inArea(o) && (!state.types.size || state.types.has(o.type))).length;
   $('none').hidden = !!shown.length; $('list').hidden = !shown.length;
   if (!shown.length) $('none').replaceChildren(beyond ? `Nothing on the island. ${beyond} in Greater Montréal. ` : 'No organization matches. Try a shorter word. ',
     beyond ? make('button', { type: 'button', className: 'link', textContent: 'Show Greater Montréal', onclick: () => { state.area = 'greater'; state.view = null; update({ camera: true }); } }) : '');
-  document.body.classList.toggle('list', state.list);
+  document.body.classList.toggle('list', state.list); dressFold();
   $('view').lastElementChild.textContent = state.list ? 'Back to map' : phone.matches ? 'List' : 'List view';
   map?.setOrgs(shown, here, state.types);
   detail(); write(push);
   if (camera) map?.showArea(state.area);
 }
 function setList(on) { if (state.list === on) return; state.list = on; update(); $('list').scrollTo(0, 0); pages(); }
+
+/* The bottom bar folds down to its first line. The choice is remembered. */
+const BAR = 56, LOW = 72;
+let folded = false; try { folded = localStorage.getItem('fold') === '1'; } catch { /* private mode */ }
+const rest = () => folded ? 'low' : 'peek';
+function dressFold() {
+  // It opens by itself when it has to say that nothing matches.
+  const on = folded && (phone.matches || !!shown.length); document.body.classList.toggle('fold', on);
+  const l = on ? 'Show the cards' : 'Hide the cards'; $('fold').setAttribute('aria-expanded', !on); $('fold').setAttribute('aria-label', l); $('fold').title = l;
+}
+function setFold(on) {
+  if (folded === on) return; folded = on; try { localStorage.setItem('fold', on ? '1' : '0'); } catch { /* private mode */ }
+  dressFold(); map?.refit(); pages();
+}
 
 /* The card strip: which cards are in view, and buttons for people without a trackpad */
 function pages() {
@@ -155,7 +173,7 @@ function detail() {
   document.querySelector('.org.sel')?.classList.remove('sel'); $('share').textContent = 'Copy link';
   if (!key) {
     document.title = 'Montréal startup map'; map?.focus();
-    (lastRow?.isConnected ? lastRow : $('q')).focus({ preventScroll: true }); lastRow = null; pages(); return;
+    (lastRow?.isConnected && lastRow.checkVisibility({ visibilityProperty: true }) ? lastRow : $('q')).focus({ preventScroll: true }); lastRow = null; pages(); return;
   }
   const title = text => make('h2', { textContent: text, tabIndex: -1 });
   if (state.org) {
@@ -203,30 +221,81 @@ function describe(p, places) {
   return [make('header', {}, make('b', { textContent: p.cluster ? `${p.n} organizations` : p.label }), hint(p.cluster ? 'Click the group to zoom in' : `${p.n} organizations in one building`)), ...all];
 }
 
+/* Suggestions under the search box, in three groups */
+const ICONS = { sector: 'M3.5 10.6V4.5a1 1 0 0 1 1-1h6.1l6 6a1 1 0 0 1 0 1.4l-5.7 5.7a1 1 0 0 1-1.4 0zM7.2 7.2v.1', street: 'M7 3 4 17M13 3l3 14M10 4v2M10 9v2M10 14v2' };
+const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+const tally = all => all.filter(o => inArea(o)).length || all.length;
+let options = [], active = -1;
+function hints(open = true) {
+  const text = $('q').value, groups = open ? suggest(text, tally) : [], box = $('hints'); options = []; active = -1;
+  box.replaceChildren(...groups.map(([title, items], g) => {
+    const head = make('p', { id: 'hint-' + g, textContent: title }), all = make('div', {}, head, ...items.map(e => {
+      const name = make('span', { className: 'name' }, ...pieces(e.label, text).map(([t, on]) => on ? make('mark', { textContent: t }) : t));
+      const cities = e.kind === 'street' ? [...new Set(e.all.map(o => o.city))].filter(c => c !== 'Montréal') : [];
+      const li = make('div', { className: 'hint-row', id: 'opt-' + options.length }, e.org ? tile(e.org) : e.type ? tint(make('i', { className: 'type' }), e.type) : icon(ICONS[e.kind]), name,
+        make('span', { className: 'side', textContent: e.org ? meta(e.org) : e.kind === 'street' && cities.length === 1 && e.all.every(o => o.city === cities[0]) ? `${cities[0]} · ${e.n}` : e.n }));
+      li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.onclick = () => choose(e); options.push({ e, li }); return li;
+    }));
+    all.setAttribute('role', 'group'); all.setAttribute('aria-labelledby', head.id); return all;
+  }));
+  box.hidden = !options.length; $('q').setAttribute('aria-expanded', !!options.length); $('q').removeAttribute('aria-activedescendant');
+  if (options.length) { box.style.maxHeight = `${(window.visualViewport?.height ?? innerHeight) - $('bar').getBoundingClientRect().bottom - 18}px`; box.scrollTop = 0; }
+}
+function choose(e) {
+  clearTimeout(typing); hints(false); state.q = ''; state.by = null;
+  if (e.org) {
+    if (e.org.zone === 'greater') state.area = 'greater';
+    if (state.types.size && !state.types.has(e.org.type)) state.types.clear();
+    return openOrg(e.key);
+  }
+  state.types = new Set(e.type ? [e.key] : []); if (e.kind !== 'type') state.by = GROUPS[e.kind].get(e.key);
+  if (!e.all.some(o => inArea(o))) state.area = 'greater';
+  state.org = state.place = state.view = null; update({ push: true }); $('list').scrollTo(0, 0); map?.showAll(shown);
+  if (phone.matches) $('q').blur();
+}
+function hintKey(e) {
+  const open = !$('hints').hidden, move = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (e.isComposing) return false;
+  if (e.key === 'Escape' && open) { e.preventDefault(); hints(false); return true; }
+  if (e.key === 'Enter') { if (active >= 0) choose(options[active].e); else { hints(false); clearTimeout(typing); if (!state.by) state.q = $('q').value.trim(); update(); if (state.q && shown.length) map?.showAll(shown); if (phone.matches) $('q').blur(); } return true; }
+  if (!move || !fold($('q').value).trim()) return false;
+  if (!open) hints(); if (!options.length) return false;
+  e.preventDefault(); options[active]?.li.setAttribute('aria-selected', 'false');
+  active = active + move; if (active >= options.length) active = -1; else if (active < -1) active = options.length - 1;
+  const at = options[active]?.li; if (!at) { $('q').removeAttribute('aria-activedescendant'); return true; }
+  at.setAttribute('aria-selected', 'true'); at.scrollIntoView({ block: 'nearest' }); $('q').setAttribute('aria-activedescendant', at.id); return true;
+}
+$('hints').addEventListener('mousedown', e => e.preventDefault()); // keeps the cursor in the box
+$('q').addEventListener('click', () => { if ($('hints').hidden && !state.by) hints(); });
+$('find').addEventListener('focusout', e => { if (!$('find').contains(e.relatedTarget)) hints(false); });
+addEventListener('pointerdown', e => { if (!$('find').contains(e.target)) hints(false); }, true);
+
 /* Events */
 document.addEventListener('click', e => { const b = e.target.closest('.row'); if (b) openOrg(b.dataset.id, b.closest('#list') ? b : null); });
 let hoverId = null;
 $('list').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || current || state.list) return; const id = e.target.closest('.org')?.firstChild.dataset.id ?? null; if (id !== hoverId) { hoverId = id; id ? map?.focus(byId.get(id)) : map?.focus(); } });
 $('list').addEventListener('pointerleave', () => { hoverId = null; if (!current) map?.focus(); });
 $('area').addEventListener('change', e => { state.area = e.target.value; state.org = state.place = state.view = null; update({ camera: true }); $('list').scrollTo(0, 0); });
-let typing; $('q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); update(); $('list').scrollTo(0, 0); }, 90); });
-$('clear').onclick = () => { state.types.clear(); state.q = ''; update(); $('q').focus({ preventScroll: true }); };
+let typing; $('q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); state.by = null; update(); $('list').scrollTo(0, 0); }, 90); hints(); });
+$('clear').onclick = () => { clearTimeout(typing); state.types.clear(); state.q = ''; state.by = null; update(); $('q').focus({ preventScroll: true }); };
 $('sort').onchange = e => { state.sort = e.target.value; update(); $('list').scrollTo(0, 0); };
-$('view').onclick = () => { setList(!state.list); if (phone.matches) dockSheet.to(state.list ? 'full' : 'peek'); };
+$('view').onclick = () => { setList(!state.list); if (phone.matches) dockSheet.to(state.list ? 'full' : rest()); };
+$('fold').onclick = () => { setFold(!document.body.classList.contains('fold')); if (phone.matches) dockSheet.to(rest()); };
 $('before').onclick = () => step(-1); $('after').onclick = () => step(1); $('close').onclick = close;
 $('share').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; } catch { $('share').textContent = 'Copy it from the address bar'; } };
 $('info').onclick = () => $('about').showModal();
 $('about').addEventListener('click', e => { if (e.target === $('about')) $('about').close(); });
-$('home').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); Object.assign(state, { area: 'montreal', types: new Set(), q: '', sort: 'near', list: false, org: null, place: null, view: null }); update({ push: true, camera: true }); if (phone.matches) dockSheet.to('peek'); };
+$('home').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); Object.assign(state, { area: 'montreal', types: new Set(), q: '', by: null, sort: 'near', list: false, org: null, place: null, view: null }); update({ push: true, camera: true }); if (phone.matches) dockSheet.to(rest()); };
 $('add').href = issue();
 const dress = t => { document.documentElement.dataset.theme = t; const l = t === 'dark' ? 'Use the light theme' : 'Use the dark theme'; $('theme').setAttribute('aria-label', l); $('theme').title = l; map?.setTheme(t); };
 $('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); dress(t); };
 onSystemTheme(dress); dress(theme());
-addEventListener('popstate', () => { read(); update(); if (phone.matches) dockSheet.to(state.list ? 'full' : 'peek'); if (state.org) { toCard(state.org); map?.showOrg(byId.get(state.org)); } });
+addEventListener('popstate', () => { read(); update(); if (phone.matches) dockSheet.to(state.list ? 'full' : rest()); if (state.org) { toCard(state.org); map?.showOrg(byId.get(state.org)); } });
 addEventListener('keydown', e => {
   if ($('about').open) return;
   const at = document.activeElement, typingIn = /INPUT|TEXTAREA|SELECT/.test(at.tagName);
-  if (e.key === 'Escape') { if (current) close(); else if (at === $('q') && $('q').value) { $('q').value = state.q = ''; update(); } else if (state.list) setList(false); }
+  if (at === $('q') && hintKey(e)) return;
+  if (e.key === 'Escape') { if (current) close(); else if (at === $('q') && $('q').value) { clearTimeout(typing); $('q').value = state.q = ''; state.by = null; update(); } else if (state.list) setList(false); }
   else if (e.key === '/' && !typingIn && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('q').focus(); }
   else if (/^Arrow/.test(e.key) && (at.matches('.row') || (at === $('q') && e.key === 'ArrowDown'))) {
     const strip = !at.closest('#detail') && !state.list, back = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
@@ -249,8 +318,8 @@ function makeSheet(el, handles, stops, names, landed) {
     if (y0 === undefined || !e.isPrimary) return;
     const d = e.clientY - y0; track = [...track.filter(p => e.timeStamp - p[0] < 100), [e.timeStamp, e.clientY]];
     if (!moved && Math.abs(d) < 6) return;
-    if (!moved) { moved = true; el.setPointerCapture(e.pointerId); el.classList.add('drag'); if (el.id === 'dock' && d < 0) setList(true); }
-    const s = stops(), low = s[names.at(-1)]; y = base + d; if (y < s.full) y = s.full - (s.full - y) * .2; if (y > low) y = low + (y - low) * .2;
+    if (!moved) { moved = true; el.setPointerCapture(e.pointerId); el.classList.add('drag'); }
+    const s = stops(), low = s[names.at(-1)]; y = base + d; if (el.id === 'dock' && y < s.peek) setList(true); if (y < s.full) y = s.full - (s.full - y) * .2; if (y > low) y = low + (y - low) * .2;
     el.style.setProperty('--y', y + 'px');
   };
   const up = e => {
@@ -266,20 +335,23 @@ function makeSheet(el, handles, stops, names, landed) {
   addEventListener('dragstart', e => { if (y0 !== undefined) e.preventDefault(); });
   for (const [t, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) addEventListener(t, f);
   el.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
-  grip.addEventListener('click', () => { const to = self.at === 'full' ? names[1] : 'full'; self.to(to); landed(to); });
+  grip.addEventListener('click', () => { const to = self.at === 'full' || self.at === 'low' ? names[1] : 'full'; self.to(to); landed(to); });
   return self;
 }
 const under = () => $('top').getBoundingClientRect().bottom + 8;
-const dockSheet = makeSheet($('dock'), [$('dock').querySelector('.grip'), $('status')], () => ({ full: under(), peek: innerHeight - 228 }), ['full', 'peek'], to => setList(to === 'full'));
+const dockSheet = makeSheet($('dock'), [$('dock').querySelector('.grip'), $('status')], () => ({ full: under(), peek: innerHeight - 228, low: innerHeight - LOW }), ['full', 'peek', 'low'], to => { setList(to === 'full'); if (to !== 'full') setFold(to === 'low'); });
 const detailSheet = makeSheet($('detail'), [$('detail').querySelector('.grip'), $('head')], () => ({ full: 12, half: Math.round(innerHeight * .46), gone: innerHeight }), ['full', 'half', 'gone'], to => { if (to === 'gone') setTimeout(close, still.matches ? 0 : 260); });
 function fit() {
   // The area switch sits in the bar on a wide screen and first in the scrolling row on a phone.
   phone.matches ? $('filters').prepend($('area')) : $('find').after($('area'));
-  if (phone.matches) { dockSheet.to(state.list ? 'full' : 'peek'); if (current) detailSheet.to(detailSheet.at === 'gone' ? 'half' : detailSheet.at); }
+  if (phone.matches) { dockSheet.to(state.list ? 'full' : rest()); if (current) detailSheet.to(detailSheet.at === 'gone' ? 'half' : detailSheet.at); }
   pages();
 }
 // The room the bars take. `open` is for the views that must not depend on an open card.
-const pad = (open = current) => phone.matches ? { top: 124, left: 20, right: 20, bottom: open ? innerHeight * .54 + 16 : 246, dock: 228 } : { top: 150, bottom: innerHeight < 620 ? 210 : 262, left: 40, right: open ? 456 : 72, dock: innerHeight < 620 ? 184 : 224 };
+const pad = (open = current) => {
+  const small = document.body.classList.contains('fold'), dock = small ? (phone.matches ? LOW : BAR) : phone.matches ? 228 : innerHeight < 620 ? 184 : 224;
+  return phone.matches ? { top: 124, left: 20, right: 20, bottom: open ? innerHeight * .54 + 16 : dock + 18, dock } : { top: 150, bottom: dock + (small || innerHeight >= 620 ? 38 : 26), left: 40, right: open ? 456 : 72, dock };
+};
 
 /* Start: the cards first, then the map. */
 let ready = false;
