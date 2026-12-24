@@ -2,8 +2,9 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { basemap, tileProtocol } from './basemap.js';
 import { cells, showCells } from './cells.js';
-import { drawPill, drawTile, drawWaves, logosOf, PICS, picsOf, sizeOf, tileId } from './tiles.js';
-import { fog, hold, home } from './home.js';
+import { drawPill, drawTile, drawWaves, logosOf, picsOf, sizeOf, tileId } from './tiles.js';
+import { fog, hold, home, lnglat } from './home.js';
+import { groups, LAST } from './groups.js';
 import { MAPS } from './theme.js';
 import { orgs, TYPES, typeOf } from './data.js';
 
@@ -57,24 +58,25 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     map.easeTo({ center: wide.center, zoom: wide.zoom, duration: still.matches ? 0 : 420, easing: t => 1 - (1 - t) ** 4 });
   };
   map.addImage('pill', ...drawPill(RATIO));
-  const sums = Object.fromEntries(TYPES.map((t, i) => [`t${i}`, ['+', ['get', `t${i}`]]]));
-  map.addSource('orgs', { type: 'geojson', data: empty(), cluster: true, clusterRadius: 70, clusterMaxZoom: 14, clusterProperties: { n: ['+', ['get', 'n']], ...sums, pics: [['slice', ['concat', ['accumulated'], ['get', 'pics']], 0, PICS], ['get', 'pics']], more: [['slice', ['concat', ['accumulated'], ['get', 'more']], 0, PICS], ['get', 'more']] } });
+  map.addSource('orgs', { type: 'geojson', data: empty(), maxzoom: LAST });
   map.addSource('focus', { type: 'geojson', data: empty() });
   // Labels keep clear of the tile, which is larger when it stands for several organizations.
   const around = d => ['literal', ['left', [d, 0], 'right', [-d, 0], 'top', [0, d - .1], 'bottom', [0, .1 - d]]];
   const text = { 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 12.5, 'text-max-width': 11, 'text-justify': 'auto', 'text-padding': 3,
     'text-variable-anchor-offset': ['step', ['get', 'n'], around(1.6), 2, around(2.5), 6, around(2.7), 20, around(3)] };
   const paint = c => ({ 'text-color': c.label, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.8 });
+  // Each tile is drawn only at the zoom levels it was made for.
+  const now = ['all', ['<=', ['get', 'from'], ['zoom']], ['>=', ['get', 'to'], ['zoom']]], alone = [...now, ['!', ['has', 'cluster']]];
   const own = t => [
-    { id: 'names', type: 'symbol', source: 'orgs', minzoom: NEAR, filter: ['!', ['has', 'point_count']], layout: text, paint: paint(MAPS[t]) },
-    { id: 'orgs', type: 'symbol', source: 'orgs', layout: { 'icon-image': tileId(t), 'icon-size': ['interpolate', ['linear'], ['zoom'], FAR, ['case', ['==', ['get', 'n'], 1], SMALL, 1], NEAR, 1], 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
+    { id: 'names', type: 'symbol', source: 'orgs', minzoom: NEAR, filter: alone, layout: text, paint: paint(MAPS[t]) },
+    { id: 'orgs', type: 'symbol', source: 'orgs', filter: now, layout: { 'icon-image': tileId(t), 'icon-size': ['interpolate', ['linear'], ['zoom'], FAR, ['case', ['==', ['get', 'n'], 1], SMALL, 1], NEAR, 1], 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
     // The chosen organization is drawn again on top, so it stays visible even inside a cluster.
     { id: 'focus', type: 'symbol', source: 'focus', layout: { 'icon-image': tileId(t, 'f'), 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
     { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#FAF9F5' } },
   ];
   own(theme).forEach(l => map.addLayer(l));
 
-  let types = new Set(), look = theme;
+  let types = new Set(), look = theme, tiles = [];
   const lit = id => !types.size || types.has(id);
   const near = (f, e) => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - e.point.x, p.y - e.point.y); };
   const under = (e, d) => map.queryRenderedFeatures([[e.point.x - d, e.point.y - d], [e.point.x + d, e.point.y + d]], { layers: ['focus', 'orgs', 'names'] }).sort((a, b) => near(a, e) - near(b, e))[0];
@@ -86,18 +88,17 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   // A group's popup is a list you can move into, so it waits a moment before it closes.
   const leave = () => { if (!tip.classList.contains('many') || !tip.classList.contains('on')) hide(); else closing ??= setTimeout(hide, 260); };
   const stay = () => { clearTimeout(closing); closing = null; };
-  map.on('click', async e => {
+  map.on('click', e => {
     const f = hit(e); if (!f) return;
     hide();
     const p = f.properties;
     if (p.cluster) {
-      const s = map.getSource('orgs'), [z, inside] = await Promise.all([s.getClusterExpansionZoom(p.cluster_id), s.getClusterLeaves(p.cluster_id, Infinity, 0)]);
-      go(dive(inside.map(l => l.geometry.coordinates), z), 700);
+      const t = tiles[p.cluster_id]; if (t) go(dive(t.places.map(l => l.at), t.to + 1), 700);
     } else if (p.n > 1) onPlace(p.place); else onOrg(p.id);
   });
   if (matchMedia('(hover: hover)').matches) {
-    const show = async (p, coordinates, key) => {
-      const places = p.cluster ? (await map.getSource('orgs').getClusterLeaves(p.cluster_id, Infinity, 0).catch(() => [])).map(f => f.properties.place) : [p.place];
+    const show = (p, coordinates, key) => {
+      const places = p.cluster ? (tiles[p.cluster_id]?.places || []).map(l => l.key) : [p.place];
       if (key !== tipFor || map.isMoving()) return;
       const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) * (many ? 1 : loneSize(map.getZoom())) / 2, b = pad(), H = el.clientHeight;
       tip.classList.toggle('many', many); tip.style.maxHeight = many ? `${Math.min(400, H - b.top - b.bottom + 20)}px` : ''; tip.replaceChildren(...describe(p, places));
@@ -137,7 +138,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   function dive(at, open) {
     const now = map.getZoom(), px = at.map(c => map.project(c)), p = pad(), free = [el.clientWidth - p.left - p.right, el.clientHeight - p.top - p.bottom];
     const span = q => { const x = q.map(a => a.x), y = q.map(a => a.y), b = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; return { mid: map.unproject([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]), fit: now + Math.log2(Math.min(free[0] / (b[1] - b[0] + 1), free[1] / (b[3] - b[2] + 1))) - .25 }; };
-    const all = span(px), step = Math.max(open + .35, now + 2.4), street = z => Math.min(16.4, z > 14.2 ? Math.max(z, 15.2) : z);
+    const all = span(px), step = Math.max(open + .35, now + 2.4), street = z => Math.min(Math.max(16.4, open + .1), z > 14.2 ? Math.max(z, 15.2) : z);
     if (at.length <= 12 || all.fit >= step) return { center: all.mid, zoom: street(Math.max(all.fit, open + .35)) };
     const zoom = street(step), k = 2 ** (zoom - now) * 2.2, near = q => px.filter(a => Math.abs(a.x - q.x) < free[0] / k && Math.abs(a.y - q.y) < free[1] / k);
     const best = px.map(near).reduce((a, b) => b.length > a.length ? b : a);
@@ -148,7 +149,9 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     return { type: 'Feature', geometry: { type: 'Point', coordinates: [g[0].lng, g[0].lat] },
       properties: { place, id: g[0].id, type: g[0].type, mono: g[0].mono, pics: picsOf(g, false), more: picsOf(g, true), n: g.length, label: g.length > 1 ? g[0].address.split(',')[0] : g[0].name, ...Object.fromEntries(t.map((v, i) => [`t${i}`, v])) } };
   };
-  const showOrg = o => o.place && go({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 15.4) }, 1000);
+  // Close enough to see the pin by itself, not inside a group.
+  const lone = place => tiles.find(t => t.places.length === 1 && t.places[0].key === place);
+  const showOrg = o => o.place && go({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 15.4, lone(o.place)?.from || 0) }, 1000);
   const glide = (c, duration = 1400) => map.easeTo({ center: c.center, zoom: c.zoom, duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4 });
   // The view an area opens with. True north stays if you chose it; any other turn goes back to Montréal north.
   const start = a => {
@@ -171,9 +174,14 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     middle: () => { const c = map.getContainer(), [x, y] = shift(); return map.unproject([c.clientWidth / 2 + x, c.clientHeight / 2 + y]); },
     // `list` becomes pins. `all` is the same search without the type filter: its colour stays loaded, so types can fade in and out.
     setOrgs(list, all, on) {
-      const groups = new Map();
-      for (const o of list) if (o.place) (groups.get(o.place) || groups.set(o.place, []).get(o.place)).push(o);
-      map.getSource('orgs').setData({ type: 'FeatureCollection', features: [...groups].map(([place, g]) => feature(place, g)) });
+      const at = new Map();
+      for (const o of list) if (o.place) (at.get(o.place) || at.set(o.place, []).get(o.place)).push(o);
+      tiles = groups([...at].map(([key, list]) => ({ key, list, n: list.length, at: [list[0].lng, list[0].lat] })), (n, z) => (sizeOf(n) + 5) * (n === 1 ? loneSize(z) : 1));
+      map.getSource('orgs').setData({ type: 'FeatureCollection', features: tiles.map((t, i) => {
+        const f = feature(t.places[0].key, t.places.flatMap(p => p.list)); Object.assign(f.properties, { from: t.from, to: t.to });
+        if (t.places.length > 1) { f.properties.cluster = true; f.properties.cluster_id = i; f.properties.buildings = t.places.length; f.geometry.coordinates = lnglat(t.xy); }
+        return f;
+      }) });
       map.getSource('cells').setData(cells(all));
       types = new Set(on); showCells(map, lit, MAPS[look].cells);
     },
@@ -186,7 +194,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     },
     // One organization gets its own tile and name; a building gets its count and address.
     focus(...list) {
-      map.setFilter('names', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'place'], list[0]?.place ?? '']]);
+      map.setFilter('names', [...alone, ['!=', ['get', 'place'], list[0]?.place ?? '']]);
       map.getSource('focus').setData(list[0]?.place ? feature(list[0].place, list) : empty());
     },
     // Moves only when the pin would sit under a bar or a panel.

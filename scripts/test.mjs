@@ -22,7 +22,7 @@ async function open(q = '', o = {}) {
 }
 const count = p => p.locator('#count').textContent().then(parseInt);
 const settle = p => p.waitForFunction(() => !window.__map.isMoving());
-const drawn = p => p.evaluate(async () => { const s = await window.__map.getSource('orgs').getData(); return s.features.reduce((a, f) => a + f.properties.n, 0); });
+const drawn = p => p.evaluate(async () => { const s = await window.__map.getSource('orgs').getData(); return s.features.filter(f => !f.properties.cluster).reduce((a, f) => a + f.properties.n, 0); });
 const params = p => new URL(p.url()).search;
 
 const desktop = async () => {
@@ -92,8 +92,9 @@ const mapClicks = async () => {
   const groups = await p.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.n > 1).map(f => [f.properties.n, (f.properties.pics + f.properties.more).length / 3]));
   yes(`${groups.length} groups on screen`, groups.length > 5); eq('every group carries logos', groups.filter(([n, k]) => k < Math.min(n, 3) - 1), []);
   yes(`checked ${flat.length} pins`, flat.length > 15); eq('every pin with a logo shows it', letters.filter(id => withLogo[id]), []);
-  await p.mouse.move(...await at('cqdm')); yes('popup names the tile', await p.locator('#tip.on b').textContent() === 'CQDM');
-  await p.mouse.click(...await at('cqdm')); eq('click on a dot', await p.locator('#detail h2').textContent(), 'CQDM'); await p.keyboard.press('Escape'); await p.goto(base + '?map=-73.5605,45.5035,15,-56'); await p.waitForFunction(() => document.documentElement.dataset.ready);
+  const see = async where => { await p.goto(base + `?map=${where},16.2,-56`); await p.waitForFunction(() => document.documentElement.dataset.ready); await p.waitForTimeout(500); };
+  await see('-73.5587,45.5009'); await p.mouse.move(...await at('cqdm')); yes('popup names the tile', await p.locator('#tip.on b').textContent() === 'CQDM');
+  await p.mouse.click(...await at('cqdm')); eq('click on a dot', await p.locator('#detail h2').textContent(), 'CQDM'); await p.keyboard.press('Escape'); await see('-73.5696,45.5018');
   const first = orgs.filter(o => o.address.startsWith('3 Place Ville Marie')).length;
   const pvm = await p.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).find(f => f.properties.label === '3 Place Ville Marie').properties.id);
   await p.mouse.click(...await at(pvm)); eq('click on a building lists it', await p.locator('#detail .row').count(), first); await settle(p);
@@ -192,8 +193,9 @@ const pins = async () => {
   // The width a feature is drawn at: walk outwards from its centre until it is no longer there.
   const widths = () => p.evaluate(() => { const m = window.__map, all = m.queryRenderedFeatures({ layers: ['orgs'] }), out = { zoom: m.getZoom(), lone: [], group: [] };
     for (const f of all) { const c = m.project(f.geometry.coordinates), id = f.properties.id ?? f.properties.cluster_id; let d = 0; while (d < 60 && m.queryRenderedFeatures([c.x + d, c.y], { layers: ['orgs'] }).some(g => (g.properties.id ?? g.properties.cluster_id) === id)) d += .5; if (d) out[f.properties.n === 1 ? 'lone' : 'group'].push([d * 2, c.x, c.y, f.properties.id, f.properties.n]); } return out; });
+  await p.evaluate(() => window.__map.jumpTo({ zoom: 9.6 })); await p.waitForTimeout(800);
   const mid = l => l.map(v => v[0]).sort((a, b) => a - b)[l.length >> 1], far = await widths();
-  yes(`${far.lone.length} lone and ${far.group.length} groups in the widest view`, far.lone.length && far.group.length > 3);
+  yes(`${far.lone.length} lone and ${far.group.length} groups seen from far`, far.lone.length && far.group.length > 3);
   await p.evaluate(() => window.__map.jumpTo({ center: [-73.6, 45.52], zoom: 11.5 })); await p.waitForTimeout(800); const half = await widths();
   await p.evaluate(() => window.__map.jumpTo({ center: [-73.57, 45.50], zoom: 14.5 })); await p.waitForTimeout(800); const near = await widths();
   const [a, b, c] = [far, half, near].map(v => mid(v.lone)); yes(`a lone pin grows as you zoom in (${a}, ${b}, ${c})`, a < b && b < c && a / c < .75);
@@ -201,6 +203,25 @@ const pins = async () => {
   await p.evaluate(() => window.__map.jumpTo({ center: [-73.6, 45.52], zoom: 11.5 })); await p.waitForTimeout(800); const again = await widths();
   const free = again.lone.find(([, x, y, id]) => x > 480 && x < 1300 && y > 150 && y < 700 && again.lone.concat(again.group).every(o => o[3] === id && o[4] === 1 || Math.hypot(o[1] - x, o[2] - y) > 70));
   yes('there is a pin with room around it', free); await p.mouse.click(free[1] + free[0] / 2 + 3, free[2]); await p.waitForFunction(() => location.search.includes('org=')); eq('a click just beside a small pin opens it', new URLSearchParams(params(p)).get('org'), free[3]);
+  await p.context().close();
+};
+// At every zoom level, no two tiles touch, and a chosen organization is shown by itself.
+const apart = async () => {
+  const p = await open('?area=greater'), size = n => (n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62) + 4;
+  for (const where of ['', 'vc', 'startup']) {
+    if (where) { await p.goto(base + `?area=greater&type=${where}`); await p.waitForFunction(() => document.documentElement.dataset.ready); }
+    const bad = await p.evaluate(async () => { const { features } = await window.__map.getSource('orgs').getData(), sum = l => l.reduce((a, f) => a + f.properties.n, 0), all = sum(features.filter(f => !f.properties.cluster)), out = [];
+      const size = (n, z) => ((n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62) + 4) * (n === 1 ? .6 + .4 * Math.min(1, Math.max(0, (z - 9.5) / 3.7)) : 1), xy = ([x, y]) => [(x + 180) / 360 * 512, (.5 - Math.log(Math.tan(Math.PI / 4 + y * Math.PI / 360)) / (2 * Math.PI)) * 512];
+      for (let z = 6; z <= 18; z += .25) { const l = features.filter(f => f.properties.from <= Math.floor(z) && f.properties.to >= Math.floor(z)); if (sum(l) !== all) out.push([z, 'lost', sum(l), all]);
+        l.forEach((a, i) => l.slice(0, i).forEach(b => { const [p, q] = [a, b].map(f => xy(f.geometry.coordinates)); if (Math.hypot(p[0] - q[0], p[1] - q[1]) * 2 ** z < (size(a.properties.n, z) + size(b.properties.n, z)) / 2) out.push([z, a.properties.label, b.properties.label]); })); }
+      return out; });
+    eq(`${where || 'all'}: no two tiles touch at any zoom`, bad, []);
+  }
+  await p.goto(base + '?map=-73.5735,45.5015,15.6,-56'); await p.waitForFunction(() => document.documentElement.dataset.ready); await p.waitForTimeout(1200);
+  const seen = await p.evaluate(() => { const l = window.__map.queryRenderedFeatures({ layers: ['orgs'] }), one = new Map(l.map(f => [f.geometry.coordinates.map(v => v.toFixed(4)).join(), f])); return [...one.values()].map(f => [f.properties.n, window.__map.project(f.geometry.coordinates)]); });
+  yes(`${seen.length} tiles drawn downtown, none on top of another`, seen.length > 8 && seen.every(([n, a], i) => seen.slice(0, i).every(([m, b]) => Math.hypot(a.x - b.x, a.y - b.y) >= (size(n) + size(m)) / 2)));
+  const inside = await p.evaluate(async () => (await window.__map.getSource('orgs').getData()).features.filter(f => f.properties.n === 1 && !f.properties.cluster).sort((a, b) => b.properties.from - a.properties.from)[0].properties);
+  await p.goto(base + `?org=${inside.id}`); await p.waitForFunction(() => document.documentElement.dataset.ready); await settle(p); yes(`opening ${inside.id} goes close enough to see it alone`, inside.from > 15 && await p.evaluate(() => window.__map.getZoom()) >= inside.from);
   await p.context().close();
 };
 const center = async () => Promise.all([[1440, 900], [1024, 700], [390, 844]].flatMap(([width, height]) => ['', '?area=greater'].map(async q => {
@@ -227,7 +248,8 @@ const resize = async () => {
   eq('320 to 1500px: nothing is cut off, nothing overlaps', bad, []); eq('the area switch never jumps', gap.size, 1); yes('the buttons get smaller step by step', high.size >= 4);
   await p.context().close();
 };
-// Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches single buildings in two or three steps.
+// Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches the street in two or three steps:
+// there, only a few close neighbours still share a tile.
 const wide = async () => {
   const bare = p => p.evaluate(() => { const m = window.__map, w = innerWidth, h = innerHeight; return [[4, 4], [w - 4, 4], [4, h - 240], [w - 4, h - 240], [w / 2, 4]].filter(q => !m.queryRenderedFeatures(q).some(f => /^(wide|base|mid|deep)-/.test(f.layer.id))).length; });
   const cut = p => p.evaluate(async () => (await window.__map.getSource('orgs').getData()).features.map(f => window.__map.project(f.geometry.coordinates)).filter(q => q.x < 16 || q.x > innerWidth - 16 || q.y < 90 || q.y > innerHeight - 228).length);
@@ -244,16 +266,16 @@ const wide = async () => {
       const g = await open(q, { viewport: { width, height } }); let clicks = 0;
       for (; clicks < 6; clicks++) {
         await still(g);
-        const at = await g.evaluate(() => { const c = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).map(f => [f.properties.n, window.__map.project(f.geometry.coordinates)]).filter(([, q]) => q.x > 20 && q.x < innerWidth - 60 && q.y > 140 && q.y < innerHeight - 250).sort((a, b) => b[0] - a[0])[0]; return c && [c[1].x, c[1].y]; });
+        const at = await g.evaluate(() => { const c = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster && (window.__map.getZoom() < 15 || f.properties.buildings > 4)).map(f => [f.properties.n, window.__map.project(f.geometry.coordinates)]).filter(([, q]) => q.x > 20 && q.x < innerWidth - 60 && q.y > 140 && q.y < innerHeight - 250).sort((a, b) => b[0] - a[0])[0]; return c && [c[1].x, c[1].y]; });
         if (!at) break; const z = await g.evaluate(() => window.__map.getZoom()); await g.mouse.click(...at); await g.waitForFunction(z => window.__map.getZoom() > z, z);
       }
-      yes(`${n}${q} biggest group to single buildings in ${clicks} clicks`, clicks > 0 && clicks <= most); yes(`${n}${q} and there is something to see`, await g.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).length) > 4);
+      yes(`${n}${q} biggest group to the street in ${clicks} clicks`, clicks > 0 && clicks <= most); yes(`${n}${q} and there is something to see`, await g.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).length) > 4);
       await g.context().close();
     }
   }));
 };
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, suggest, bar, pins, center, resize, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
+const groups = { desktop, themes, suggest, bar, pins, apart, center, resize, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

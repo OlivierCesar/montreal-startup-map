@@ -1,8 +1,8 @@
 // The widest view: every organization just fits on this screen, whatever its size and shape.
 // It is also the limit when zooming out, and the edge of the screen in that view is where the fog begins.
 const D = Math.PI / 180, W = 512;
-const world = ([lng, lat]) => [(lng + 180) / 360 * W, (.5 - Math.log(Math.tan(Math.PI / 4 + lat * D / 2)) / (2 * Math.PI)) * W];
-const lnglat = ([x, y]) => [x / W * 360 - 180, (2 * Math.atan(Math.exp((.5 - y / W) * 2 * Math.PI)) - Math.PI / 2) / D];
+export const world = ([lng, lat]) => [(lng + 180) / 360 * W, (.5 - Math.log(Math.tan(Math.PI / 4 + lat * D / 2)) / (2 * Math.PI)) * W];
+export const lnglat = ([x, y]) => [x / W * 360 - 180, (2 * Math.atan(Math.exp((.5 - y / W) * 2 * Math.PI)) - Math.PI / 2) / D];
 // Everything is measured along the edges of the screen, so on a map turned by its bearing.
 const turn = ([x, y], a) => { const c = Math.cos(a), s = Math.sin(a); return [x * c + y * s, y * c - x * s]; };
 

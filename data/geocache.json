@@ -774,9 +774,6 @@
   "kind": "shop",
   "label": "Couche Tard, 1001, Rue Sherbrooke Ouest, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3A 1G5, Canada"
  },
- "6750 avenue Hutchison, Montréal": {
-  "none": true
- },
  "1505 rue Estelle-Mouton, Longueuil": {
   "lat": 45.51017,
   "lng": -73.494523,
@@ -1479,9 +1476,6 @@
   "kind": "place",
   "label": "2000, Rue Mansfield, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3A 3H3, Canada"
  },
- "333 promenade Riverside, Saint-Lambert": {
-  "none": true
- },
  "2901 rue Rachel Est, Montréal": {
   "lat": 45.541818,
   "lng": -73.562122,
@@ -1671,15 +1665,6 @@
   "kind": "amenity",
   "label": "Ben & Jerry's, 1200, Avenue McGill College, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3B 4G7, Canada"
  },
- "808 rue Jean-Talon Ouest, Montréal": {
-  "lat": 45.526034,
-  "lng": -73.624546,
-  "number": "808",
-  "road": "Rue Jean-Talon Ouest",
-  "postcode": "H3N 1S2",
-  "kind": "place",
-  "label": "808, Rue Jean-Talon Ouest, Parc-Extension, Villeray–Saint-Michel–Parc-Extension, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3N 1S2, Canada"
- },
  "988 rue Jean-Neveu, Longueuil": {
   "lat": 45.569613,
   "lng": -73.451653,
@@ -1841,15 +1826,6 @@
   "label": "6560 avenue de l'Esplanade, Montréal H2V4L5",
   "via": "icherche",
   "checked": true
- },
- "999 boulevard De Maisonneuve Ouest, Montréal": {
-  "lat": 45.501975,
-  "lng": -73.574253,
-  "number": "999",
-  "road": "Boulevard De Maisonneuve Ouest",
-  "postcode": "H3A 3H3",
-  "kind": "building",
-  "label": "999, Boulevard De Maisonneuve Ouest, Ville-Marie, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3A 3H3, Canada"
  },
  "3970 rue Saint-Ambroise, Montréal": {
   "lat": 45.476174,
@@ -2183,15 +2159,6 @@
   "postcode": "H3V 1A2",
   "kind": "building",
   "label": "3333, Chemin Queen-Mary, Côte-des-Neiges, Côte-des-Neiges–Notre-Dame-de-Grâce, Montréal, Agglomération de Montréal, Montréal (région administrative), Québec, H3V 1A2, Canada"
- },
- "1250 Guy Street, Montréal": {
-  "lat": 45.494672,
-  "lng": -73.577412,
-  "number": "1250",
-  "postcode": "H3H2T4",
-  "label": "1250 rue Guy, Montréal H3H2T4",
-  "via": "icherche",
-  "checked": true
  },
  "2505 boul. des Entreprises, Terrebonne": {
   "lat": 45.72217,

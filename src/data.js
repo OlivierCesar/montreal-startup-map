@@ -24,6 +24,12 @@ export const orgs = raw.map(o => ({
   hay: plain([o.name, o.sector, typeOf[o.type].one, o.about, o.address, o.city].join(' ')),
   place: o.lat === null ? null : `${o.lat.toFixed(4)},${o.lng.toFixed(4)}`,
 }));
+// Two addresses a few steps apart, such as both doors of a corner building, share one pin.
+const pinned = [];
+for (const o of orgs) if (o.place) {
+  const same = pinned.find(p => Math.hypot((p.lng - o.lng) * 77900, (p.lat - o.lat) * 111200) < 13);
+  if (same) Object.assign(o, { lat: same.lat, lng: same.lng, place: same.place }); else pinned.push(o);
+}
 export const byId = new Map(orgs.map(o => [o.id, o]));
 export const month = d => new Date(d + '-15T12:00:00').toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }).replace('.', '');
 export function search(q) {
