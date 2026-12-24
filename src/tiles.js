@@ -1,7 +1,7 @@
 import { TYPES, byId, logoUrl, orgs, typeOf } from './data.js';
 // The markers: a round window with a logo in a ring of its type colour for one organization (initials when there is no logo), and a printed
 // plate for several: three of their logos, the count, and a bar split by type. Drawn on a canvas and handed to the map as images.
-const FONT = 'Geist Variable', SERIF = 'Plate Serif', NIGHT = '#141413', CLAY = '#D97757';
+const FONT = 'Geist Variable', SERIF = 'Plate Serif', NIGHT = '#141413', BLUE = '#3A6BD0';
 const PAPER = { light: { card: '#FAF9F5', line: '#87867F', soft: '#CCCBC8', ink: '#141413', cell: '#F0EEE6' }, dark: { card: '#262624', line: '#87867F', soft: '#4A4945', ink: '#FAF9F5', cell: '#fff' } };
 export const sizeOf = n => n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62;
 export const tileId = (theme, focus = '') => ['case', ['==', ['get', 'n'], 1],
@@ -37,7 +37,7 @@ export function drawTile(id, ratio, logos) {
   const slab = (w, r, fill) => { x.beginPath(); x.roundRect(-w / 2, -w / 2, w, w, r); x.fillStyle = fill; x.fill(); };
   if (single) {
     const t = typeOf[type], disc = (w, fill) => slab(w, w / 2, fill), logo = logos?.[0];
-    if (focus) disc(s + 9, CLAY);
+    if (focus) disc(s + 9, BLUE);
     disc(s + 4, c.card); disc(s + 1, t.color);
     if (!logo) { x.fillStyle = t.ink; x.font = `600 ${s * .4}px "${FONT}"`; x.fillText(value, 0, s * .03); return done(); }
     const k = byId.get(org).logo, w = s - 6; disc(s - 3, c.card);
@@ -45,7 +45,7 @@ export function drawTile(id, ratio, logos) {
     disc(w, k.includes('d') ? NIGHT : '#fff'); x.clip(); const m = k.includes('f') ? 0 : w * .17; x.drawImage(logo, m - w / 2, m - w / 2, w - 2 * m, w - 2 * m);
     return done();
   }
-  const r = 9; if (focus) slab(s + 9, r + 4, CLAY);
+  const r = 9; if (focus) slab(s + 9, r + 4, BLUE);
   slab(s + 5, r + 2.5, c.line); slab(s + 3, r + 1.5, c.card); slab(s, r, c.soft); slab(s - 1.6, r - .8, c.card); // a double frame
   // Two by two: logos first, the count in the last cell. A pair has its count under both.
   const pad = s * .11, gap = s * .055, h = Math.max(4, s * .07), cell = (s - 2 * pad - gap) / 2, tall = cell - h * .4, top = -s / 2 + pad * .9, row = tall + gap;

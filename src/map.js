@@ -24,7 +24,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   let wide = measure(view ? view[3] : CITY_NORTH), limit = wide;
   const map = new maplibregl.Map({
     container: el, style: basemap(MAPS[theme], FONT, PLACES), minZoom: 6, maxZoom: 18,
-    transformConstrain: (c, z) => { const h = hold(limit, c, z); return { center: new maplibregl.LngLat(h.lng, h.lat), zoom: h.zoom }; },
+    transformConstrain: (c, z) => { if (!limit) return { center: c, zoom: z }; const h = hold(limit, c, z); return { center: new maplibregl.LngLat(h.lng, h.lat), zoom: h.zoom }; },
     bearing: view ? view[3] : CITY_NORTH, attributionControl: false, pitchWithRotate: false, maxPitch: 0,
     ...(view ? { center: [view[0], view[1]], zoom: view[2] } : area === 'greater' ? { center: wide.center, zoom: wide.zoom } : { bounds: ISLAND, fitBoundsOptions: { bearing: CITY_NORTH, padding: pad() } }),
   });
@@ -145,8 +145,23 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   };
   const showOrg = o => o.place && go({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 15.4) }, 1000);
   const glide = (c, duration = 1400) => map.easeTo({ center: c.center, zoom: c.zoom, duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4 });
+  // The view an area opens with. True north stays if you chose it; any other turn goes back to Montréal north.
+  const start = a => {
+    const bearing = Math.abs(map.getBearing()) < 1 ? 0 : CITY_NORTH, w = measure(bearing);
+    const c = a === 'greater' ? w : map.cameraForBounds(ISLAND, { bearing, padding: pad() }), h = hold(w, maplibregl.LngLat.convert(c.center), c.zoom);
+    return { center: [h.lng, h.lat], zoom: h.zoom, bearing };
+  };
   return {
     map, go, showOrg, refit,
+    recenter(a) {
+      // The limit belongs to one direction of the map, so it is lifted while the map turns and set again on arrival.
+      map.stop(); const to = start(a); limit = null; map.once('moveend', frame);
+      map.easeTo({ ...to, duration: still.matches ? 0 : 900, easing: t => 1 - (1 - t) ** 4 });
+    },
+    centered(a) {
+      const to = start(a), p = map.project(to.center), q = map.project(map.getCenter());
+      return Math.abs(to.zoom - map.getZoom()) < .05 && Math.abs(to.bearing - map.getBearing()) < 1 && Math.hypot(p.x - q.x, p.y - q.y) < 12;
+    },
     view: () => { const c = map.getCenter(); return [c.lng.toFixed(4), c.lat.toFixed(4), map.getZoom().toFixed(2), Math.round(map.getBearing())]; },
     middle: () => { const c = map.getContainer(), [x, y] = shift(); return map.unproject([c.clientWidth / 2 + x, c.clientHeight / 2 + y]); },
     // `list` becomes pins. `all` is the same search without the type filter: its colour stays loaded, so types can fade in and out.

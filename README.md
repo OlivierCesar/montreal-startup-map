@@ -16,7 +16,7 @@ A map of 401 startups, accelerators, investors, shared spaces, labs and support 
 - Open an organization to see its address, website, sources and, when one was found, its latest public funding round. The card also lists neighbours in the same building and nearby.
 - Share what you see: the address bar keeps the area, filters, search and open card.
 
-The map is turned to "Montréal north", the way people in the city read it. The compass button switches to true north.
+The map is turned to "Montréal north", the way people in the city read it. The compass button switches to true north. The button under it brings you back to the starting view of the area you chose.
 
 ## Run it on your computer
 

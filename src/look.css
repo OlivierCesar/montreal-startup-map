@@ -1,5 +1,5 @@
 /* Field guide. Parchment and serif (Anthropic), mono labels like a specimen tag (Vercel), a peach mark behind what you picked (Notion).
-   Flat on purpose: hairlines, no shadows. Clay appears once, on "Visit". */
+   Flat on purpose: hairlines, no shadows. Blue marks the open organization and "Visit". */
 @import '@fontsource-variable/geist/wght.css';
 @import '@fontsource-variable/geist-mono/wght.css';
 @import '@fontsource-variable/source-serif-4/opsz.css';
@@ -8,7 +8,7 @@
 @font-face { font-family: "Plate Serif"; font-weight: 200 900; font-display: swap; src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'); }
 :root {
   --ink: #141413; --soft: #3D3D3A; --quiet: #6B6A63; --line: #CCCBC8; --wash: #F0EEE6; --card: #FAF9F5; --ground: #F0EEE6; --accent: #141413; --on: #141413; --on-ink: #FAF9F5;
-  --clay: #D97757; --peach: #F5E3C7; --foot: #141413; --lift: 0 0 0 1px var(--line);
+  --blue: #3A6BD0; --peach: #F5E3C7; --foot: #141413; --lift: 0 0 0 1px var(--line);
   --serif: "Source Serif 4 Variable", Georgia, serif; --mono: "Geist Mono Variable", ui-monospace, monospace;
 }
 :root[data-theme=dark] {
@@ -17,7 +17,7 @@
 :root {
   body { font: 400 14px/1.5 "Geist Variable", "Helvetica Neue", Arial, sans-serif; }
   h1, h2, #tip b, .row .name, #count { font-family: var(--serif); font-optical-sizing: auto; }
-  .mark { width: 34px; fill: currentColor; } .mark .seed { fill: var(--card); stroke: var(--card); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mark { width: 34px; }
   /* The button shows where it takes you: a moon by day, a sun by night. */
   #theme svg { grid-area: 1 / 1; transition: transform .28s var(--out), opacity .18s; } #theme .sun { opacity: 0; transform: rotate(-60deg) scale(.7); }
   &[data-theme=dark] #theme .sun { opacity: 1; transform: none; } &[data-theme=dark] #theme .moon { opacity: 0; transform: rotate(60deg) scale(.7); }
@@ -42,11 +42,11 @@
   .hint-row .tile { grid-row: auto; width: 26px; height: 26px; font-size: 11px; } .hint-row .tile.logo { padding: 4.5px; } .hint-row .tile.logo.full { padding: 2px; }
   .hint-row > svg { width: 18px; justify-self: center; } .hint-row .type { width: 11px; height: 11px; border-radius: 50%; background: var(--c); justify-self: center; }
   #area, #area::before, #area span { border-radius: 8px; } #area { background: none; } #area::before { border-radius: 5px; transition-duration: .36s; } #area span { font-weight: 500; }
-  #add { border-radius: 0 0 8px 8px; font-weight: 500; }
+  #add { border-radius: 8px; font-weight: 500; }
   .chip, #order, #sort { border-radius: 8px; font-weight: 500; }
   .chip i { border-radius: 50%; } .chip .n { font: 500 11.5px/1 var(--mono); }
   .chip[aria-pressed=true] { background: var(--peach); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); } .chip[aria-pressed=true] .n { opacity: 1; }
-  #tools > div { border-radius: 8px; }
+  #tools > div { border-radius: 8px; } #center svg { transition: opacity .2s; } #center[aria-disabled=true] { cursor: default; } #center[aria-disabled=true] svg { opacity: .35; }
   .maplibregl-ctrl-attrib { font-family: "Geist Variable", sans-serif !important; }
 
   /* Labels, set like the tag on a specimen */
@@ -68,18 +68,14 @@
   #tip.many { padding: 0 8px 8px; } #tip header { padding: 12px 16px 10px; } #tip .row .name { font: 450 13.5px/1.3 "Geist Variable", sans-serif; letter-spacing: 0; }
   #tip .tile, #tip .tile.full img { border-radius: 50%; } #tip .tile.logo:not(.full) { padding: 5px; }
 
-  /* The open page: a plate with its drawing */
+  /* The open page */
   #detail { border-radius: 24px; animation: plate .32s var(--out); }
-  .who { grid-template-columns: 1fr; gap: 14px; position: relative; grid-template-rows: 122px auto; } .who .tile { width: 64px; height: 64px; align-self: end; }
+  .who { grid-template-columns: 1fr; gap: 14px; } .who .tile { width: 64px; height: 64px; align-self: end; }
   .who .tile.logo:not(.full) { padding: 13px; }
-  #detail[data-type]:not([data-type=""]) .who::before { content: ""; position: absolute; right: -8px; top: -14px; width: 142px; height: 142px; background: var(--c); mask: var(--art) center / contain no-repeat; animation: grow .7s var(--out) backwards .06s; }
-  #detail[data-type=""] .who { grid-template-rows: auto; } .who .tile.many { font-size: 27px; }
-  #detail[data-type=startup] { --art: url(./art/startup.svg); } #detail[data-type=accelerator] { --art: url(./art/accelerator.svg); } #detail[data-type=vc] { --art: url(./art/vc.svg); }
-  #detail[data-type=space] { --art: url(./art/space.svg); } #detail[data-type=lab] { --art: url(./art/lab.svg); } #detail[data-type=support] { --art: url(./art/support.svg); }
-  &[data-theme=dark] #detail .who::before { background: color-mix(in srgb, var(--c) 55%, #fff) !important; }
+  .who .tile.many { font-size: 27px; }
   h2 { font-size: 34px; font-weight: 480; letter-spacing: -.022em; line-height: 1.06; } .who > div { position: relative; } .who p { margin-top: 8px; }
   .lead { font: 400 18px/1.5 var(--serif); color: var(--ink); margin: 20px 0; }
-  .visit { background: var(--clay); color: #141413; border-radius: 0 0 8px 8px; min-height: 46px; padding: 6px 20px; font-weight: 550; } 
+  .visit { background: var(--blue); color: #fff; border-radius: 12px; min-height: 46px; padding: 6px 20px; font-weight: 550; } 
   dl { gap: 0; border-top: 1px solid var(--line); } dl > div { padding: 12px 0; border-bottom: 1px solid var(--line); } dd { margin-top: 4px; }
   .near .row { border-radius: 10px; }
   dialog { border-radius: 24px; padding: 32px; } dialog h2 { font-size: 34px; } dialog::backdrop { background: rgb(20 20 19 / .5); } dialog > p:first-of-type { font: 400 17px/1.5 var(--serif); color: var(--ink); }
@@ -113,9 +109,8 @@
   @media (hover: hover) and (pointer: fine) {
     .org:not(.sel):hover { box-shadow: 0 0 0 1px var(--ink); } body:not(.list) .org:not(.sel):hover { box-shadow: none; background: var(--peach); }
     .org { transition: background .2s ease, box-shadow .2s ease; } .site:hover { text-decoration-color: var(--ink) !important; }
-    .visit:hover { background: #C6613F; } body:not(.list) :is(#view, #clear):hover, body:not(.list) #pages .icon:not(:disabled):hover { background: #30302E; }
+    .visit:hover { background: #2E59B3; } body:not(.list) :is(#view, #clear):hover, body:not(.list) #pages .icon:not(:disabled):hover { background: #30302E; }
     .chip[aria-pressed=true]:hover { background: var(--peach); } .hint-row:hover { background: var(--wash); } body:not(.list) #fold:hover { background: #30302E; }
   }
 }
 @keyframes plate { from { opacity: 0; transform: translateY(12px); } }
-@keyframes grow { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }

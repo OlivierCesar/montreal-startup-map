@@ -93,10 +93,14 @@ const mapClicks = async () => {
   yes(`${groups.length} groups on screen`, groups.length > 5); eq('every group carries logos', groups.filter(([n, k]) => k < Math.min(n, 3) - 1), []);
   yes(`checked ${flat.length} pins`, flat.length > 15); eq('every pin with a logo shows it', letters.filter(id => withLogo[id]), []);
   await p.mouse.move(...await at('cqdm')); yes('popup names the tile', await p.locator('#tip.on b').textContent() === 'CQDM');
-  await p.mouse.click(...await at('cqdm')); eq('click on a dot', await p.locator('#detail h2').textContent(), 'CQDM'); await p.keyboard.press('Escape');
+  await p.mouse.click(...await at('cqdm')); eq('click on a dot', await p.locator('#detail h2').textContent(), 'CQDM'); await p.keyboard.press('Escape'); await p.goto(base + '?map=-73.5605,45.5035,15,-56'); await p.waitForFunction(() => document.documentElement.dataset.ready);
   const first = orgs.filter(o => o.address.startsWith('3 Place Ville Marie')).length;
   const pvm = await p.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).find(f => f.properties.label === '3 Place Ville Marie').properties.id);
   await p.mouse.click(...await at(pvm)); eq('click on a building lists it', await p.locator('#detail .row').count(), first); await settle(p);
+  await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready); await settle(p);
+  const lone = await p.evaluate(() => { const r = innerHeight - 262; return window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.n === 1).map(f => [window.__map.project(f.geometry.coordinates), f.properties.label, f.geometry.coordinates]).find(([q]) => q.x > 60 && q.x < innerWidth - 120 && q.y > 150 && q.y < r); });
+  await p.mouse.click(lone[0].x, lone[0].y); await settle(p); eq('a click on an organization alone opens it', await p.locator('#detail h2').textContent(), lone[1]);
+  const [zoomed, spot] = await p.evaluate(c => [window.__map.getZoom(), window.__map.project(c)], lone[2]); yes('and zooms in to it', zoomed > 15 && spot.x > 300 && spot.x < 1000 && spot.y > 150 && spot.y < 640);
   await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready); await settle(p);
   const [gx, gy, gn] = await p.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).sort((a, b) => b.properties.n - a.properties.n)[0], q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y, f.properties.n]; });
   await p.mouse.move(gx, gy); await p.waitForSelector('#tip.on.many'); eq('popup over a group lists everyone in it', await p.locator('#tip .row').count(), gn);
@@ -177,6 +181,18 @@ const bar = async () => {
   await f.locator('#q').fill('zzzz'); await f.waitForSelector('#none:not([hidden])'); await rest(); eq('it opens to say nothing matches', await f.locator('#none').isVisible(), true); await f.locator('#clear').click(); await rest(); eq('then folds again', await top(), 56);
   await f.locator('#fold').click(); await rest(); eq('and opens again', await top(), 224); yes('the map makes room', Math.abs(await zoom() - z) < .01); await f.context().close();
 };
+// After moving around, one button goes back to the view the area opens with.
+const center = async () => Promise.all([[1440, 900], [1024, 700], [390, 844]].flatMap(([width, height]) => ['', '?area=greater'].map(async q => {
+  const n = `${width}px${q} center`, touch = width < 500, p = await open(q, { viewport: { width, height }, isMobile: touch, hasTouch: touch }), b = p.locator('#center');
+  const cam = () => p.evaluate(() => { const m = window.__map, c = m.getCenter(); return [c.lng, c.lat, m.getZoom(), m.getBearing()]; }), off = () => b.getAttribute('aria-disabled');
+  const near = (a, c) => Math.abs(a[0] - c[0]) < .002 && Math.abs(a[1] - c[1]) < .002 && Math.abs(a[2] - c[2]) < .03 && Math.abs(a[3] - c[3]) < .5;
+  await settle(p); const home = await cam(); eq(`${n}: dim at the start`, await off(), 'true'); eq(`${n}: says where`, await b.getAttribute('aria-label'), q ? 'Center on Greater Montréal' : 'Center on Montréal');
+  await p.evaluate(() => window.__map.jumpTo({ center: [-73.75, 45.56], zoom: 13, bearing: 20 })); eq(`${n}: lights up after a move`, await off(), 'false');
+  await b.click(); await settle(p); yes(`${n}: back to the starting view`, near(await cam(), home)); eq(`${n}: dim again`, await off(), 'true');
+  await p.locator('#north').click(); await settle(p); await p.evaluate(() => window.__map.jumpTo({ center: [-73.6, 45.52], zoom: 14 })); await b.click(); await settle(p); eq(`${n}: keeps true north`, [await p.evaluate(() => Math.round(window.__map.getBearing())), await off()], [0, 'true']);
+  if (!q && !touch) { await p.mouse.move(700, 400); await p.mouse.down(); await p.mouse.move(500, 330, { steps: 4 }); await p.mouse.up(); await p.waitForFunction(() => location.search.includes('map=')); await settle(p); await b.click(); await settle(p); eq(`${n}: the address is clean again`, params(p), ''); }
+  await p.context().close();
+})));
 // Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches single buildings in two or three steps.
 const wide = async () => {
   const bare = p => p.evaluate(() => { const m = window.__map, w = innerWidth, h = innerHeight; return [[4, 4], [w - 4, 4], [4, h - 240], [w - 4, h - 240], [w / 2, 4]].filter(q => !m.queryRenderedFeatures(q).some(f => /^(wide|base|mid|deep)-/.test(f.layer.id))).length; });
@@ -203,7 +219,7 @@ const wide = async () => {
   }));
 };
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, suggest, bar, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
+const groups = { desktop, themes, suggest, bar, center, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

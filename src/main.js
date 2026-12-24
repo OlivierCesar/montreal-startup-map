@@ -115,8 +115,13 @@ function update({ push = false, camera = false } = {}) {
   document.body.classList.toggle('list', state.list); dressFold();
   $('view').lastElementChild.textContent = state.list ? 'Back to map' : phone.matches ? 'List' : 'List view';
   map?.setOrgs(shown, here, state.types);
-  detail(); write(push);
+  detail(); write(push); dressCenter();
   if (camera) map?.showArea(state.area);
+}
+// The center button is dim while the map is already on its starting view.
+function dressCenter() {
+  const l = `Center on ${state.area === 'greater' ? 'Greater Montréal' : 'Montréal'}`, b = $('center'); b.setAttribute('aria-label', l); b.title = l;
+  if (map && !map.map.isMoving()) b.setAttribute('aria-disabled', map.centered(state.area));
 }
 function setList(on) { if (state.list === on) return; state.list = on; update(); $('list').scrollTo(0, 0); pages(); }
 
@@ -207,7 +212,7 @@ function openOrg(id, from, move = true) {
   if (from !== 'card') toCard(id, true);
   const o = byId.get(id); move ? map?.showOrg(o) : map?.reveal(o);
 }
-function openPlace(p) { state.place = p; state.org = null; update({ push: true }); map?.reveal(orgs.find(x => x.place === p)); }
+function openPlace(p) { state.place = p; state.org = null; update({ push: true }); map?.showOrg(orgs.find(x => x.place === p)); }
 function close() { state.org = state.place = null; update({ push: true }); }
 const step = d => { const o = shown[shown.findIndex(o => o.id === state.org) + d]; if (o) openOrg(o.id); };
 
@@ -357,8 +362,8 @@ const pad = (open = current) => {
 let ready = false;
 read(); fit(); update(); fit(); ready = true;
 addEventListener('resize', fit); phone.addEventListener('change', () => { fit(); update(); }); document.fonts.ready.then(fit);
-createMap($('map'), { onOrg: id => openOrg(id, null, false), onPlace: openPlace, describe, view: state.view, area: state.area, pad, theme: theme(),
-  onMove: byHand => { if (byHand) { state.view = map.view(); write(); } if (map && !current && !state.list) centre = map.middle(); if (state.sort === 'near' && !current && !state.list) { shown = order(shown); place(); $('list').scrollTo(0, 0); } } }).then(m => {
+createMap($('map'), { onOrg: id => openOrg(id), onPlace: openPlace, describe, view: state.view, area: state.area, pad, theme: theme(),
+  onMove: byHand => { dressCenter(); if (byHand) { state.view = map.view(); write(); } if (map && !current && !state.list) centre = map.middle(); if (state.sort === 'near' && !current && !state.list) { shown = order(shown); place(); $('list').scrollTo(0, 0); } } }).then(m => {
   map = m; if (!current) centre = map.middle(); update();
   if (state.org) { const o = byId.get(state.org); map.focus(o); toCard(o.id); if (!state.view) map.showOrg(o); }
   else if (state.place) { const inside = shown.filter(x => x.place === state.place); if (inside[0]) { map.focus(...inside); if (!state.view) map.showOrg(inside[0]); } }
@@ -366,6 +371,7 @@ createMap($('map'), { onOrg: id => openOrg(id, null, false), onPlace: openPlace,
   const g = m.map; $('in').onclick = () => map.go({ zoom: g.getZoom() + 1 }, 300); $('out').onclick = () => map.go({ zoom: g.getZoom() - 1 }, 300);
   const turn = () => { const b = g.getBearing(), isTrue = Math.abs(b) < 1; $('north').querySelector('svg').style.transform = `rotate(${-b}deg)`; $('north').setAttribute('aria-pressed', isTrue); const l = isTrue ? 'Turn the map to Montréal north' : 'Turn the map to true north'; $('north').setAttribute('aria-label', l); $('north').title = l; };
   $('north').onclick = () => { map.go({ bearing: Math.abs(g.getBearing()) < 1 ? CITY_NORTH : 0 }, 800); state.view = null; };
+  $('center').onclick = () => { if ($('center').getAttribute('aria-disabled') === 'true') return; state.view = null; write(); map.recenter(state.area); };
   g.on('rotate', turn); turn();
   g.once('idle', () => { document.documentElement.dataset.ready = '1'; });
   window.__map = g;

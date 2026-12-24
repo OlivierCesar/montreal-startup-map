@@ -4,20 +4,19 @@
 
 | Part | Rule |
 |---|---|
-| Logo | A map pin with a seedling cut out: a startup, on a map. One colour, text on card, and the reverse in the dark. Also the browser tab icon |
+| Logo | An orange construction cone, `#F26B21` with white bands: the unofficial symbol of Montréal, and a city that keeps building. Same in light and dark, and in the browser tab |
 | Type | Source Serif 4 for names, titles and places; Geist for the interface; Geist Mono, small capitals, for labels and counts. All free |
 | Light | Canvas `#F0EEE6`, cards `#FAF9F5`, text `#141413`, hairline `#CCCBC8`, peach `#F5E3C7` for what is selected |
 | Dark | Canvas `#1A1A18`, cards `#262624`, text `#FAF9F5` |
-| Clay `#D97757` | Only on "Visit" and around the open organization on the map |
+| Blue `#3A6BD0` | Only on "Visit" and around the open organization on the map. White text on it |
 | Types | Startups `#2F5D8C`, accelerators `#8C5A2E`, investors `#5B7A3A`, spaces `#DBA531`, labs `#6E4F93`, support `#A8456B`. A label always goes with the colour |
 | Pins | One organization is a round window with its logo in a ring of its type colour. Several are a printed plate: three logos, the count, a bar split by type |
 | Map | Engraved waves on the water. Dots like old print show where a type is dense |
-| Drawings | One per type, on the open card: seedling, fern, acorn, honeycomb, mushroom, maple leaf |
-| Surfaces | Flat, hairlines, no shadows. 24 px cards, a dark footer, buttons rounded at the bottom only |
+| Surfaces | Flat, hairlines, no shadows. 24 px cards, a dark footer, buttons rounded on all corners |
 | Widest view | Every organization just fits, on any screen. Fog in the shape of the screen closes the edges, under the pins |
 | Groups | A click goes deep: single buildings in two clicks from Montréal, three from Greater Montréal |
 | Search | Suggestions in three groups: names, sectors, streets. Peach behind the letters that match. The only soft shadow, because the box floats over everything |
 | Bottom bar | Folds down to its first line, and stays the way you left it |
-| Motion | Calm: the camera glides, drawings grow in. None with reduced motion |
+| Motion | Calm: the camera glides. None with reduced motion |
 
 It mixes Anthropic (parchment, serif, flat), Vercel (mono labels) and Notion (the peach mark). The layout comes from [London Startup Map](https://londonstartupmap.com/). The other two versions, Grid and Scrapbook, are in commit `f1dc9b8`.
