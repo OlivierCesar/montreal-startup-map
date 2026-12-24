@@ -1,8 +1,12 @@
 import { TYPES } from './data.js';
+import { LOOK } from './looks/index.js';
 // The colour under the pins: a fine grid of see-through squares, one layer per type, stronger where
 // organizations of that type sit close together. The grid follows Montréal's street grid.
 // Two sizes of square, in metres: small ones for the island view, large ones for the whole region.
-const GRIDS = [{ size: 210, reach: 1050, from: 10.1, full: 10.7 }, { size: 520, reach: 2600, from: 0, full: 0 }], LEVELS = [.16, .3, .5];
+const SWAP = LOOK.cells?.swap; // patterns must not fade through each other, so these looks switch grids at once
+const GRIDS = [{ size: 210, reach: 1050, from: SWAP ? 10.3 : 10.1, full: SWAP ? 10.34 : 10.7 }, { size: 520, reach: 2600, from: 0, full: 0 }], LEVELS = LOOK.cells?.levels ?? [.16, .3, .5], DOTS = LOOK.cells?.dots, GAP = LOOK.cells?.gap ?? .07;
+// Some looks draw dots instead of squares, each type a little off centre so overlapping types stay visible.
+const dot = (i, j, t, r) => Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5, o = t * Math.PI / 3; return [i + .5 + .2 * Math.cos(o) + r * Math.cos(a), j + .5 + .2 * Math.sin(o) + r * Math.sin(a)]; });
 const LAT = 45.52, LNG = -73.6, MY = 111200, MX = MY * Math.cos(LAT * Math.PI / 180);
 const A = -56 * Math.PI / 180, S = Math.sin(A), C = Math.cos(A);
 const toGrid = (lng, lat, SIZE) => { const x = (lng - LNG) * MX, y = (lat - LAT) * MY; return [(x * C - y * S) / SIZE, (x * S + y * C) / SIZE]; };
@@ -27,8 +31,8 @@ export function cells(list) {
     for (const [k, v] of sum) {
       const [i, j] = k.split(',').map(Number), w = v * (.55 + .9 * grain(i, j));
       if (w < .2) continue;
-      const g = .07, ring = [[i + g, j + g], [i + 1 - g, j + g], [i + 1 - g, j + 1 - g], [i + g, j + 1 - g]].map(p => toMap(...p, size));
-      squares[w < .6 ? 0 : w < 1.6 ? 1 : 2].push([[...ring, ring[0]]]);
+      const l = w < .6 ? 0 : w < 1.6 ? 1 : 2, g = GAP, ring = (DOTS ? dot(i, j, t, DOTS[l]) : [[i + g, j + g], [i + 1 - g, j + g], [i + 1 - g, j + 1 - g], [i + g, j + 1 - g]]).map(p => toMap(...p, size));
+      squares[l].push([[...ring, ring[0]]]);
     }
     squares.forEach((coordinates, l) => coordinates.length && features.push({ type: 'Feature', properties: { k: `${z}-${t}-${l}` }, geometry: { type: 'MultiPolygon', coordinates } }));
   }));

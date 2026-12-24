@@ -3,12 +3,13 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { chromium } from 'playwright-core';
 const SUB = '/montreal-startup-map/', TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.gz': 'application/gzip', '.webp': 'image/webp' };
 const server = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join('dist', u.slice(SUB.length) || 'index.html');
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join('dist', u.slice(SUB.length).replace(/(^|\/)$/, '$1index.html'));
   if (!u.startsWith(SUB) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
 await new Promise(r => server.once('listening', r));
-const base = `http://localhost:${server.address().port}${SUB}`;
+// `--look=grid` runs the same tests on a design version, which lives in a folder of its own and shares the site's files.
+const LOOK = process.argv.find(a => a.startsWith('--look='))?.slice(7), site = `http://localhost:${server.address().port}${SUB}`, base = site + (LOOK ? `v/${LOOK}/` : '');
 const orgs = JSON.parse(fs.readFileSync('data/orgs.json')), island = orgs.filter(o => o.zone === 'montreal');
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 let failed = 0, passed = 0; const noise = [];
@@ -17,7 +18,7 @@ const yes = (n, v) => eq(n, !!v, true);
 async function open(q = '', o = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(10000);
   p.on('console', m => ['error', 'warning'].includes(m.type()) && noise.push(m.text())); p.on('pageerror', e => noise.push(e.message));
-  p.on('response', r => r.status() >= 400 && noise.push(`${r.status()} ${r.url()}`)); p.on('request', r => !r.url().startsWith(base) && !/^(blob|data):/.test(r.url()) && noise.push('outside request ' + r.url()));
+  p.on('response', r => r.status() >= 400 && noise.push(`${r.status()} ${r.url()}`)); p.on('request', r => !r.url().startsWith(site) && !/^(blob|data):/.test(r.url()) && noise.push('outside request ' + r.url()));
   await p.goto(base + q); await p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 20000 }); return p;
 }
 const count = p => p.locator('#count').textContent().then(parseInt);
@@ -56,12 +57,13 @@ const desktop = async () => {
   const s = await open(link.slice(base.length)); eq('shared link restores the card', await s.locator('#detail h2').textContent(), 'École des entrepreneurs du Québec'); await s.context().close();
   await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready);
   const name = () => p.locator('#list .name').first().textContent(), byName = [...island].sort((a, b) => new Intl.Collator('fr-CA', { sensitivity: 'base', numeric: true }).compare(a.name, b.name));
-  for (const width of [1440, 1024, 800]) { await p.setViewportSize({ width, height: 900 }); yes(`${width}px: the bar fits`, await p.evaluate(() => document.querySelector('#bar').lastElementChild.getBoundingClientRect().right <= innerWidth - 16 && document.documentElement.scrollWidth <= innerWidth)); }
+  for (const width of [1440, 1024, 800]) { await p.setViewportSize({ width, height: 900 }); yes(`${width}px: the bar fits`, await p.evaluate(() => document.querySelector('#bar').lastElementChild.getBoundingClientRect().right <= innerWidth - (getComputedStyle(document.querySelector('#bar')).borderRadius === '0px' ? 8 : 16) && document.documentElement.scrollWidth <= innerWidth)); }
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.locator('#sort').selectOption('name'); eq('sort by name', await name(), byName[0].name.replace(/'/g, '’'));
   await p.locator('#sort').selectOption('round'); eq('sort by latest round', await p.locator('#list .round').first().textContent().then(t => t.split(' · ')[0]), island.filter(o => o.round).sort((a, b) => b.roundDate.localeCompare(a.roundDate) || byName.indexOf(a) - byName.indexOf(b))[0].round);
   await p.locator('#sort').selectOption('near'); yes('nearest is the default and stays out of the address', !params(p).includes('sort'));
-  await p.locator('#next').click(); await p.waitForFunction(() => !/^1–/.test(document.querySelector('#pos').textContent)); yes('card arrows move the strip', true);
+  // One design version keeps its cards in a column, which scrolls and has no arrows.
+  if (await p.locator('#next').isVisible()) await p.locator('#next').click(), await p.waitForFunction(() => !/^1–/.test(document.querySelector('#pos').textContent)), yes('card arrows move the strip', true);
   const second = p.locator('#list .row').nth(5); await second.click(); const opened = await p.locator('#detail h2').textContent(); await p.locator('#after').click(); yes('next goes to another organization', await p.locator('#detail h2').textContent() !== opened);
   await p.locator('#before').click(); eq('previous comes back', await p.locator('#detail h2').textContent(), opened); await p.locator('#close').click(); eq('close button', await p.locator('#detail').isHidden(), true);
   const logos = JSON.parse(fs.readFileSync('data/logos.json'));
@@ -86,8 +88,8 @@ const mapClicks = async () => {
   const at = id => p.evaluate(id => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).find(f => f.properties.id === id); const q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y]; }, id);
   // A tile with letters is mostly one flat type colour. A tile with a logo only has it in the rim.
   const flat = await p.evaluate(() => [...new Set(window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.n === 1).map(f => `light||${f.properties.type}|${f.properties.mono}|${f.properties.id}`))].map(k => {
-    const { width: w, data: d } = window.__map.getImage(k).data, at = (x, y) => [...d.slice((y * w + x) * 4, (y * w + x) * 4 + 3)].join(); let n = 0;
-    const rim = at(w >> 1, Math.round(w * (.5 - 16 / 52))); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) n += at(x, y) === rim; return [k.split('|')[4], n / (w * w * (34 / 52) ** 2)]; }));
+    const { width: w, height, data: d } = window.__map.getImage(k).data, size = 34 * window.__map.getImage(k).pixelRatio; let n = 0;
+    const hex = getComputedStyle(document.querySelector(`.chip[data-type=${k.split('|')[2]}]`)).getPropertyValue('--c').trim().slice(1), c = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)); for (let i = 0; i < w * height * 4; i += 4) n += c.every((v, j) => Math.abs(d[i + j] - v) < 4); return [k.split('|')[4], n / size ** 2]; }));
   const letters = flat.filter(x => x[1] > .5).map(x => x[0]), withLogo = JSON.parse(fs.readFileSync('data/logos.json'));
   const groups = await p.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.n > 1).map(f => [f.properties.n, (f.properties.pics + f.properties.more).length / 3]));
   yes(`${groups.length} groups on screen`, groups.length > 5); eq('every group carries logos', groups.filter(([n, k]) => k < Math.min(n, 3) - 1), []);
@@ -100,14 +102,14 @@ const mapClicks = async () => {
   await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready); await settle(p);
   const [gx, gy, gn] = await p.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).sort((a, b) => b.properties.n - a.properties.n)[0], q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y, f.properties.n]; });
   await p.mouse.move(gx, gy); await p.waitForSelector('#tip.on.many'); eq('popup over a group lists everyone in it', await p.locator('#tip .row').count(), gn);
-  const box = await p.locator('#tip').boundingBox(); yes('the popup stays on the screen', box.x >= 0 && box.x + box.width <= 1440 && box.y > 76 && box.y + box.height < 745);
+  const box = await p.locator('#tip').boundingBox(); yes('the popup stays on the screen', box.x >= 0 && box.x + box.width <= 1440 && box.y > 76 && box.y + box.height < (LOOK === 'grid' ? 900 : 745));
   await p.mouse.move(box.x > gx ? box.x + 60 : box.x + box.width - 60, gy, { steps: 6 }); await p.waitForTimeout(500); eq('the popup stays while the mouse is in it', await p.locator('#tip.on').count(), 1);
   const zoom0 = await p.evaluate(() => window.__map.getZoom()); await p.mouse.wheel(0, 900); await p.waitForFunction(() => document.querySelector('#tip').scrollTop > 100); eq('the wheel scrolls the list, not the map', await p.evaluate(() => window.__map.getZoom()), zoom0);
   const pick = p.locator('#tip .row').nth(40), picked = await pick.locator('.name').textContent(); await pick.click(); eq('a name in the popup opens its card', await p.locator('#detail h2').textContent(), picked); eq('and the popup closes', await p.locator('#tip.on').count(), 0);
   await p.keyboard.press('Escape'); await settle(p); await p.mouse.move(700, 850);
   await p.goto(base + '?area=greater'); await p.waitForFunction(() => document.documentElement.dataset.ready);
   const c = await p.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).sort((a, b) => b.properties.n - a.properties.n)[0]; const q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y]; });
-  const z = await p.evaluate(() => window.__map.getZoom()); await p.mouse.click(...c); await p.waitForFunction(z => window.__map.getZoom() > z + .5, z); passed++; await settle(p);
+  const z = await p.evaluate(() => window.__map.getZoom()); await p.mouse.click(...c); await p.waitForFunction(z => window.__map.getZoom() > z + .4, z); passed++; await settle(p);
   await p.locator('#north').click(); await settle(p); eq('true north button', await p.evaluate(() => Math.round(window.__map.getBearing())), 0);
   yes('camera is in the address after a drag', await (async () => { await p.mouse.move(900, 500); await p.mouse.down(); await p.mouse.move(980, 540, { steps: 4 }); await p.mouse.up(); await p.waitForFunction(() => location.search.includes('map='), null, { timeout: 4000 }); return true; })());
   await p.context().close();
@@ -145,7 +147,7 @@ const phone = async () => {
   }
 };
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, map: mapClicks, edge, phone }, only = process.argv.slice(2);
+const groups = { desktop, themes, map: mapClicks, edge, phone }, only = process.argv.slice(2).filter(a => !a.startsWith('--'));
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

@@ -1,7 +1,8 @@
 import raw from '../data/orgs.json';
+import { LOOK, ROOT } from './looks/index.js';
 // Which organizations have a logo, and how it sits on its tile. Filled at build time from data/logos.json.
 const LOGOS = __LOGOS__;
-export const logoUrl = id => new URL(`logos/${id}.webp`, document.baseURI).href;
+export const logoUrl = id => new URL(`logos/${id}.webp`, ROOT).href;
 export const REPO = 'https://github.com/OlivierCesar/montreal-startup-map';
 export const TYPES = [
   { id: 'startup', short: 'Startup', many: 'Startups', label: 'Startups', one: 'Startup or scale-up', color: '#1F4FFF', ink: '#fff' },
@@ -11,6 +12,7 @@ export const TYPES = [
   { id: 'lab', short: 'Lab or school', many: 'Labs and schools', label: 'Labs & schools', one: 'University or research lab', color: '#8E3BEB', ink: '#fff' },
   { id: 'support', short: 'Support group', many: 'Support groups', label: 'Support', one: 'Support organization', color: '#DB2777', ink: '#fff' },
 ];
+for (const t of TYPES) if (LOOK.types) [t.color, t.ink] = LOOK.types[t.id];
 export const typeOf = Object.fromEntries(TYPES.map((t, i) => [t.id, { ...t, i }]));
 export const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
 // Two letters that stand in for a logo: the first letters of two words, or the first two of one.

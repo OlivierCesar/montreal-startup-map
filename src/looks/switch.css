@@ -1,0 +1,6 @@
+/* The version switch. Only on the pages under /v/. */
+#looks { position: fixed; z-index: 4; left: var(--edge); top: 142px; display: flex; gap: 2px; padding: 3px; background: var(--card); box-shadow: var(--lift); font-size: 12px; }
+#looks a { padding: 5px 9px; line-height: 18px; text-decoration: none; white-space: nowrap; color: var(--quiet); transition: background .15s, color .15s; } #looks a[aria-current] { background: var(--on); color: var(--on-ink); }
+@media (hover: hover) { #looks a:not([aria-current]):hover { background: var(--wash); color: var(--ink); } }
+.list #looks { top: auto; bottom: 14px; left: 50%; translate: -50%; }
+@media (max-width: 759px) { #looks { top: 130px; } #looks a { padding: 8px; } .open #looks { z-index: 1; } }

@@ -1,7 +1,10 @@
 import { TYPES, byId, logoUrl, orgs, typeOf } from './data.js';
+import { LOOK } from './looks/index.js';
+import { drawLook } from './looks/draw.js';
 // The markers: a rounded tile with a logo in a rim of its type colour for one organization (initials when there is no logo), a folder for several:
 // three of their logos, the count, and a bar split by type. Drawn on a canvas and handed to the map as images.
-const FONT = 'Archivo Variable';
+const FONT = 'Archivo Variable', PILL = LOOK.pill ?? ['#1F4FFF', '#fff'];
+export const pillInk = LOOK.pill?.[1] ?? '#fff';
 export const sizeOf = n => n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62;
 export const tileId = (theme, focus = '') => ['case', ['==', ['get', 'n'], 1],
   ['concat', `${theme}|${focus}|`, ['get', 'type'], '|', ['get', 'mono'], '|', ['get', 'id']],
@@ -12,7 +15,7 @@ export const picsOf = (g, last) => g.filter(o => o.logo !== null && o.logo.inclu
 // The blue pill behind the name of the open organization. It stretches to fit the text.
 export function drawPill(ratio) {
   const c = document.createElement('canvas'); c.width = 28 * ratio; c.height = 24 * ratio;
-  const x = c.getContext('2d'); x.scale(ratio, ratio); x.beginPath(); x.roundRect(0, 0, 28, 24, 8); x.fillStyle = '#1F4FFF'; x.fill();
+  const x = c.getContext('2d'); x.scale(ratio, ratio); x.beginPath(); x.roundRect(0, 0, 28, 24, 8); x.fillStyle = PILL[0]; x.fill();
   const r = (...v) => v.map(n => n * ratio);
   return [x.getImageData(0, 0, c.width, c.height), { pixelRatio: ratio, stretchX: [r(9, 19)], stretchY: [r(9, 15)], content: r(8, 4, 20, 20) }];
 }
@@ -27,6 +30,7 @@ export function logosOf(id) {
   }));
 }
 export function drawTile(id, ratio, logos = []) {
+  if (LOOK.draw) return drawLook(id, ratio, logos, id.split('|')[2] === 'n' ? onTile(id) : [], sizeOf);
   const [theme, focus, type, value, org] = id.split('|'), dark = theme === 'dark', single = type !== 'n';
   const counts = single ? [] : value.split(',').map(Number), n = single ? 1 : counts.reduce((a, b) => a + b, 0);
   const s = sizeOf(n) * (focus ? single ? 1.22 : 1.1 : 1), box = Math.ceil(s + 18), c = document.createElement('canvas');

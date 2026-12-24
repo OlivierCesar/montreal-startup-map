@@ -19,7 +19,7 @@ export function tileProtocol(root) {
   };
 }
 const w = (...stops) => ['interpolate', ['exponential', 1.5], ['zoom'], ...stops];
-export function basemap(c, font) {
+export function basemap(c, font, places = font) {
   const sources = {}, layers = [{ id: 'bg', type: 'background', paint: { 'background-color': c.land } }];
   for (const s of SETS) {
     sources[s.id] = { type: 'vector', tiles: ['mtl://{z}/{x}/{y}'], minzoom: s.min, maxzoom: s.max, bounds: s.bounds,
@@ -34,6 +34,7 @@ export function basemap(c, font) {
     // Under the water, so the river and the lake give the colour a clean shore.
     if (s.id === 'base') { sources.cells = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }; layers.push(...cellLayers()); }
     add('water', 'water', 'fill', ['all', area, ['!=', ['get', 'kind'], 'swimming_pool']], { 'fill-color': c.water });
+    if (c.wave) add('waves', 'water', 'fill', ['all', area, ['!=', ['get', 'kind'], 'swimming_pool']], { 'fill-pattern': 'waves' + c.wave });
     if (s.id === 'deep') add('buildings', 'buildings', 'fill', null, { 'fill-color': c.building, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.8, 1] });
     if (s.id !== 'base') add('minor', 'roads', 'line', kind('minor_road'), { 'line-color': c.minor, 'line-width': w(13, .5, 15, 2.2, 18, 12) }, round);
     add('rail', 'roads', 'line', ['==', ['get', 'kind_detail'], 'rail'], { 'line-color': c.rail, 'line-width': w(11, .4, 15, 1) });
@@ -43,11 +44,11 @@ export function basemap(c, font) {
       { minzoom: s.id === 'mid' ? 13.6 : 14.4, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': [font], 'text-size': 11, 'symbol-spacing': 320 } });
   }
   const place = (id, filter, size, min, max, extra = {}) => layers.push({ id, source: 'base', 'source-layer': 'places', type: 'symbol', minzoom: min, maxzoom: max, filter,
-    layout: { 'text-field': ['get', 'name'], 'text-font': [font], 'text-size': size, 'text-max-width': 7, 'text-padding': 6, 'symbol-sort-key': ['get', 'sort_key'], ...extra },
+    layout: { 'text-field': ['get', 'name'], 'text-font': [places], 'text-size': size, 'text-max-width': 7, 'text-padding': 6, 'symbol-sort-key': ['get', 'sort_key'], ...extra },
     paint: { 'text-color': c.placeText, 'text-halo-color': c.halo, 'text-halo-width': 1.6 } });
   sources.hoods = { type: 'geojson', data: { type: 'FeatureCollection', features: hoods.map(([name, lng, lat], i) => ({ type: 'Feature', properties: { name, i }, geometry: { type: 'Point', coordinates: [lng, lat] } })) } };
   layers.push({ id: 'hoods', source: 'hoods', type: 'symbol', minzoom: 10.8, maxzoom: 15.5,
-    layout: { 'text-field': ['get', 'name'], 'text-font': [font], 'text-size': 12.5, 'text-max-width': 7, 'text-padding': 4, 'symbol-sort-key': ['get', 'i'], 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.2 },
+    layout: { 'text-field': ['get', 'name'], 'text-font': [places], 'text-size': 12.5, 'text-max-width': 7, 'text-padding': 4, 'symbol-sort-key': ['get', 'i'], 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.2 },
     paint: { 'text-color': c.placeText, 'text-halo-color': c.halo, 'text-halo-width': 1.6 } });
   place('towns', ['all', ['==', ['get', 'kind'], 'locality'], ['match', ['get', 'kind_detail'], ['city', 'town'], true, false], ['!=', ['get', 'name'], 'Montréal']], ['interpolate', ['linear'], ['get', 'population_rank'], 6, 11.5, 10, 15], 8, 14);
   return { version: 8, sources, layers };

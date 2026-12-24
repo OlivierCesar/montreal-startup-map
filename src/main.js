@@ -4,6 +4,7 @@ import './style.css';
 import { orgs, byId, TYPES, typeOf, REPO, month, search, logoUrl } from './data.js';
 import { CITY_NORTH, createMap } from './map.js';
 import { theme, setTheme, onSystemTheme } from './theme.js';
+import { LOOK } from './looks/index.js';
 
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
@@ -69,9 +70,9 @@ function row(o) {
   const b = make('button', { type: 'button', className: 'row' }, tile(o), make('span', { className: 'name', textContent: o.name }), make('span', { className: 'meta', textContent: meta(o) }));
   b.dataset.id = o.id; return b;
 }
-const cards = new Map(orgs.map(o => [o.id, make('li', { className: 'org' }, row(o), make('p', { className: 'about', textContent: o.about }),
+const cards = new Map(orgs.map(o => [o.id, tint(make('li', { className: 'org' }, row(o), make('p', { className: 'about', textContent: o.about }),
   make('div', { className: 'foot' }, o.round ? make('span', { className: 'round', textContent: `${o.round} · ${month(o.roundDate)}` }) : null,
-    Object.assign(out(o.website, 'Visit site', 'site'), { ariaLabel: `Visit the site of ${o.name}` })))]));
+    Object.assign(out(o.website, 'Visit site', 'site'), { ariaLabel: `Visit the site of ${o.name}` }))), typeOf[o.type])]));
 
 /* "Nearest" means nearest to the middle of the map you see, or downtown before the map is up.
    The point stays put while a card is open, so Previous and Next keep their order. */
@@ -117,8 +118,9 @@ function update({ push = false, camera = false } = {}) {
 function setList(on) { if (state.list === on) return; state.list = on; update(); $('list').scrollTo(0, 0); pages(); }
 
 /* The card strip: which cards are in view, and buttons for people without a trackpad */
+const rail = () => LOOK.rail && !phone.matches; // this look keeps the cards in a column beside the map
 function pages() {
-  if (state.list || phone.matches || !shown.length) return;
+  if (rail() || state.list || phone.matches || !shown.length) return;
   const l = $('list'), step = 328, first = Math.min(shown.length, Math.floor((l.scrollLeft + 40) / step) + 1), last = Math.min(shown.length, Math.max(first, Math.floor((l.scrollLeft + l.clientWidth + 40) / step)));
   $('pos').textContent = `${first}–${last} of ${shown.length}`;
   $('prev').disabled = l.scrollLeft < 4; $('next').disabled = l.scrollLeft + l.clientWidth > l.scrollWidth - 4;
@@ -126,11 +128,11 @@ function pages() {
 const slide = d => $('list').scrollBy({ left: d * Math.max(328, Math.floor($('list').clientWidth / 328 - .3) * 328), behavior: still.matches ? 'auto' : 'smooth' });
 $('prev').onclick = () => slide(-1); $('next').onclick = () => slide(1);
 $('list').addEventListener('scroll', pages, { passive: true });
-$('list').addEventListener('wheel', e => { if (state.list || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey || e.shiftKey) return; e.preventDefault(); $('list').scrollLeft += e.deltaMode ? e.deltaY * 30 : e.deltaY; }, { passive: false });
+$('list').addEventListener('wheel', e => { if (rail() || state.list || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey || e.shiftKey) return; e.preventDefault(); $('list').scrollLeft += e.deltaMode ? e.deltaY * 30 : e.deltaY; }, { passive: false });
 function toCard(id, smooth) {
   const c = cards.get(id), l = $('list'); if (!c?.isConnected) return;
   const behavior = smooth && !still.matches ? 'smooth' : 'auto';
-  state.list ? c.scrollIntoView({ block: 'nearest', behavior }) : l.scrollTo({ left: c.offsetLeft - 16, behavior });
+  state.list || rail() ? c.scrollIntoView({ block: 'nearest', behavior }) : l.scrollTo({ left: c.offsetLeft - 16, behavior });
 }
 
 /* Details, for one organization or one building */
@@ -151,7 +153,7 @@ function detail() {
   const i = shown.findIndex(o => o.id === state.org);
   $('before').hidden = $('after').hidden = !state.org || i < 0; $('before').disabled = i < 1; $('after').disabled = i >= shown.length - 1;
   if (key === current) return;
-  const before = current; current = key;
+  const before = current; current = key; box.dataset.type = state.org ? tint(box, typeOf[byId.get(state.org).type]) && byId.get(state.org).type : '';
   document.querySelector('.org.sel')?.classList.remove('sel'); $('share').textContent = 'Copy link';
   if (!key) {
     document.title = 'Montréal startup map'; map?.focus();
@@ -278,7 +280,11 @@ function fit() {
   if (phone.matches) { dockSheet.to(state.list ? 'full' : 'peek'); if (current) detailSheet.to(detailSheet.at === 'gone' ? 'half' : detailSheet.at); }
   pages();
 }
-const pad = () => phone.matches ? { top: 124, left: 20, right: 20, bottom: current ? innerHeight * .54 + 16 : 246 } : { top: 150, bottom: innerHeight < 620 ? 170 : 216, left: 40, right: current ? 456 : 72 };
+const railPad = () => { const w = state.list ? 360 : Math.max(0, $('dock').getBoundingClientRect().right); return { top: LOOK.top, bottom: LOOK.bottom, left: w + 40, right: current ? $('detail').offsetWidth + 56 : 72, rail: w }; };
+const pad = () => phone.matches ? { top: 124, left: 20, right: 20, bottom: current ? innerHeight * .54 + 16 : 246 } : LOOK.rail ? railPad() : { top: 150, bottom: innerHeight < 620 ? 170 : LOOK.bottom ?? 216, left: 40, right: current ? 456 : 72 };
+
+// The version switch, on the pages under /v/, keeps the view you are looking at.
+document.querySelectorAll('#looks a').forEach(a => a.addEventListener('click', () => { a.search = location.search; }));
 
 /* Start: the cards first, then the map. */
 let ready = false;

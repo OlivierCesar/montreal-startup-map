@@ -18,6 +18,18 @@ A map of 401 startups, accelerators, investors, shared spaces, labs and support 
 
 The map is turned to "Montréal north", the way people in the city read it. The compass button switches to true north.
 
+## Design versions
+
+Three other looks of the same map, to compare. The live page is not affected by them.
+
+| Version | Idea |
+|---|---|
+| [Field guide](https://oliviercesar.github.io/montreal-startup-map/v/field-guide/) | A naturalist's plate book: parchment, serif, engraved water, one botanical drawing per type |
+| [Grid](https://oliviercesar.github.io/montreal-startup-map/v/grid/) | A typeset terminal: docked columns, hairlines, black and white, colour only in the data |
+| [Scrapbook](https://oliviercesar.github.io/montreal-startup-map/v/scrapbook/) | A warm notebook: sticker pins, coloured covers, doodles, springs |
+
+They share the app and its markup. A look is one entry in `src/looks/index.js` (map colours, type colours, fonts, pins), one stylesheet in `src/looks/`, and its logo and title in `src/looks/parts.js`. Test one with `npm test -- --look=grid`. To remove them all, delete `v/` and the `looks` parts of `vite.config.js`.
+
 ## Run it on your computer
 
 1. Install [Node.js](https://nodejs.org) (version 22 or newer).

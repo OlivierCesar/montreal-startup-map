@@ -2,7 +2,9 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { basemap, tileProtocol } from './basemap.js';
 import { cells, showCells } from './cells.js';
-import { drawPill, drawTile, logosOf, PICS, picsOf, sizeOf, tileId } from './tiles.js';
+import { drawPill, drawTile, logosOf, pillInk, PICS, picsOf, sizeOf, tileId } from './tiles.js';
+import { drawWaves } from './looks/draw.js';
+import { LOOK, ROOT } from './looks/index.js';
 import { MAPS } from './theme.js';
 import { TYPES, typeOf } from './data.js';
 
@@ -12,17 +14,17 @@ export const VIEWS = {
   montreal: [[-73.655, 45.470], [-73.535, 45.555]],
   greater: [[-73.985, 45.43], [-73.42, 45.75]],
 };
-const FONT = 'Archivo Variable';
+const FONT = LOOK.font ?? 'Archivo Variable', PLACES = LOOK.places ?? FONT;
 const RATIO = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
 
 export async function createMap(el, { onOrg, onPlace, onMove, describe, view, area, pad, theme }) {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('WebGL 2 is not available');
-  await Promise.all([500, 680].map(w => document.fonts.load(`${w} 14px "${FONT}"`)));
+  await Promise.all([...[500, 680].map(w => `${w} 14px "${FONT}"`), ...(LOOK.places ? [`500 14px "${PLACES}"`] : []), ...(LOOK.load ?? [])].map(f => document.fonts.load(f)));
   maplibregl.setWorkerUrl(workerUrl);
-  maplibregl.addProtocol('mtl', tileProtocol(new URL('./', document.baseURI)));
+  maplibregl.addProtocol('mtl', tileProtocol(ROOT));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const map = new maplibregl.Map({
-    container: el, style: basemap(MAPS[theme], FONT), minZoom: 8.4, maxZoom: 18, maxBounds: [[-74.95, 44.88], [-72.45, 46.2]],
+    container: el, style: basemap(MAPS[theme], FONT, PLACES), minZoom: 8.4, maxZoom: 18, maxBounds: [[-74.95, 44.88], [-72.45, 46.2]],
     bearing: view ? view[3] : CITY_NORTH, attributionControl: false, pitchWithRotate: false, maxPitch: 0,
     ...(view ? { center: [view[0], view[1]], zoom: view[2] } : { bounds: VIEWS[area], fitBoundsOptions: { bearing: CITY_NORTH, padding: pad() } }),
   });
@@ -30,6 +32,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   map.getCanvas().setAttribute('aria-label', 'Map of organizations. The cards have the same information.');
   // The pins wait a moment for their logos. A logo that is slower than that replaces the initials when it comes.
   map.setMissingStyleImageResolver(async id => {
+    if (id.startsWith('waves') && !map.hasImage(id)) map.addImage(id, drawWaves(id.slice(5), RATIO), { pixelRatio: RATIO });
     if (!id.includes('|') || map.hasImage(id)) return;
     const coming = logosOf(id), logos = coming && await Promise.race([coming, new Promise(r => setTimeout(r, 1200))]);
     if (map.hasImage(id)) return;
@@ -54,7 +57,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     { id: 'orgs', type: 'symbol', source: 'orgs', layout: { 'icon-image': tileId(t), 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
     // The chosen organization is drawn again on top, so it stays visible even inside a cluster.
     { id: 'focus', type: 'symbol', source: 'focus', layout: { 'icon-image': tileId(t, 'f'), 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
-    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#fff' } },
+    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': pillInk } },
   ];
   own(theme).forEach(l => map.addLayer(l));
 
@@ -81,16 +84,16 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     const show = async (p, coordinates, key) => {
       const places = p.cluster ? (await map.getSource('orgs').getClusterLeaves(p.cluster_id, Infinity, 0).catch(() => [])).map(f => f.properties.place) : [p.place];
       if (key !== tipFor || map.isMoving()) return;
-      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) / 2, b = pad(), H = el.clientHeight;
+      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) / 2, b = pad(), H = el.clientHeight, west = b.rail ?? 0;
       tip.classList.toggle('many', many); tip.style.maxHeight = many ? `${Math.min(400, H - b.top - b.bottom + 20)}px` : ''; tip.replaceChildren(...describe(p, places));
-      const free = [at.x - gap - 4, el.clientWidth - b.right - 14 - at.x - gap], right = free[1] >= 380 || free[1] >= free[0], wide = Math.max(220, Math.min(380, free[+right]));
+      const free = [at.x - gap - 4 - west, el.clientWidth - b.right - 14 - at.x - gap], right = free[1] >= 380 || free[1] >= free[0], wide = Math.max(220, Math.min(380, free[+right]));
       tip.style.width = many ? wide + 'px' : ''; tip.classList.toggle('slim', many && wide < 320);
       const w = tip.offsetWidth, h = tip.offsetHeight;
       if (many) { // Beside the group, on the side with room, and clear of the bars.
         const y = Math.max(b.top - 14, Math.min(H - b.bottom + 6 - h, at.y - h / 2));
-        tip.dataset.side = right ? 'right' : 'left'; tip.style.translate = `${right ? at.x + gap - 4 : Math.max(8, at.x - gap + 4 - w)}px ${y}px`;
+        tip.dataset.side = right ? 'right' : 'left'; tip.style.translate = `${right ? at.x + gap - 4 : Math.max(8 + west, at.x - gap + 4 - w)}px ${y}px`;
       } else {
-        const below = at.y - gap - h < b.top - 30, half = w / 2 + 12, x = Math.max(half, Math.min(el.clientWidth - half, at.x));
+        const below = at.y - gap - h < b.top - 30, half = w / 2 + 12, x = Math.max(half + west, Math.min(el.clientWidth - half, at.x));
         tip.dataset.side = below ? 'below' : 'above';
         tip.style.translate = `calc(${x}px - 50%) ${below ? at.y + gap + 'px' : `calc(${at.y - gap}px - 100%)`}`;
       }
@@ -135,7 +138,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     bloom() { if (!still.matches) showCells(map, lit, MAPS[look].cells, 90); },
     setTheme(t) {
       look = t;
-      for (const l of [...basemap(MAPS[t], FONT).layers, ...own(t)]) if (!l.id.startsWith('cell-')) for (const [k, v] of Object.entries(l.paint || {})) map.setPaintProperty(l.id, k, v);
+      for (const l of [...basemap(MAPS[t], FONT, PLACES).layers, ...own(t)]) if (!l.id.startsWith('cell-')) for (const [k, v] of Object.entries(l.paint || {})) map.setPaintProperty(l.id, k, v);
       map.setLayoutProperty('orgs', 'icon-image', tileId(t)); map.setLayoutProperty('focus', 'icon-image', tileId(t, 'f'));
       showCells(map, lit, MAPS[t].cells);
     },
