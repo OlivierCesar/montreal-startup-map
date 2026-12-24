@@ -193,6 +193,19 @@ const center = async () => Promise.all([[1440, 900], [1024, 700], [390, 844]].fl
   if (!q && !touch) { await p.mouse.move(700, 400); await p.mouse.down(); await p.mouse.move(500, 330, { steps: 4 }); await p.mouse.up(); await p.waitForFunction(() => location.search.includes('map=')); await settle(p); await b.click(); await settle(p); eq(`${n}: the address is clean again`, params(p), ''); }
   await p.context().close();
 })));
+// Dragging the window narrower: the type buttons shrink and stay whole, and the area switch keeps its distance from the edge.
+const resize = async () => {
+  const p = await open('?area=greater'), bad = [], gap = new Set(), high = new Set();
+  for (let width = 1500; width >= 640; width -= 10) {
+    await p.setViewportSize({ width, height: 860 });
+    const r = await p.evaluate(() => { const box = e => e.getBoundingClientRect(), $ = s => document.querySelector(s), row = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(box), clear = l => l.every((a, i) => !i || a.left >= l[i - 1].right + 3);
+      const t = $('#types'); return { chips: t.scrollWidth <= t.clientWidth + 1, clear: clear(row('.chip, #order')), bar: clear(row('#bar > *')), search: box($('#find')).width, edge: Math.round(innerWidth - box($('#area')).right), high: box($('.chip')).height, page: document.documentElement.scrollWidth <= innerWidth, icons: Math.round(innerWidth - box($('#info')).right) }; });
+    if (!((width < 760 || r.chips) && r.clear && r.bar && r.page && r.search >= 190 && r.icons < 30)) bad.push([width, r]);
+    if (width >= 760) gap.add(r.edge); high.add(Math.round(r.high));
+  }
+  eq('640 to 1500px: every type button is whole, nothing overlaps', bad, []); eq('the area switch never jumps', gap.size, 1); yes('the buttons get smaller step by step', high.size >= 4);
+  await p.context().close();
+};
 // Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches single buildings in two or three steps.
 const wide = async () => {
   const bare = p => p.evaluate(() => { const m = window.__map, w = innerWidth, h = innerHeight; return [[4, 4], [w - 4, 4], [4, h - 240], [w - 4, h - 240], [w / 2, 4]].filter(q => !m.queryRenderedFeatures(q).some(f => /^(wide|base|mid|deep)-/.test(f.layer.id))).length; });
@@ -219,7 +232,7 @@ const wide = async () => {
   }));
 };
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, suggest, bar, center, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
+const groups = { desktop, themes, suggest, bar, center, resize, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

@@ -21,7 +21,7 @@
   /* The button shows where it takes you: a moon by day, a sun by night. */
   #theme svg { grid-area: 1 / 1; transition: transform .28s var(--out), opacity .18s; } #theme .sun { opacity: 0; transform: rotate(-60deg) scale(.7); }
   &[data-theme=dark] #theme .sun { opacity: 1; transform: none; } &[data-theme=dark] #theme .moon { opacity: 0; transform: rotate(60deg) scale(.7); }
-  h1 { font-size: 21px; font-weight: 500; letter-spacing: -.015em; } h1 em { font-weight: 400; }
+  h1 { font-size: clamp(17px, 1.333vw + 5.27px, 21px); font-weight: 500; letter-spacing: -.015em; } h1 em { font-weight: 400; }
   .skip, .icon { border-radius: 8px; }
   a:not(#home, .visit, #add) { text-decoration: underline; text-decoration-color: var(--quiet); text-underline-offset: 4px; }
 
@@ -44,7 +44,7 @@
   #area, #area::before, #area span { border-radius: 8px; } #area { background: none; } #area::before { border-radius: 5px; transition-duration: .36s; } #area span { font-weight: 500; }
   #add { border-radius: 8px; font-weight: 500; }
   .chip, #order, #sort { border-radius: 8px; font-weight: 500; }
-  .chip i { border-radius: 50%; } .chip .n { font: 500 11.5px/1 var(--mono); }
+  .chip i { border-radius: 50%; } .chip .n { font: 500 .85em/1 var(--mono); }
   .chip[aria-pressed=true] { background: var(--peach); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); } .chip[aria-pressed=true] .n { opacity: 1; }
   #tools > div { border-radius: 8px; } #center svg { transition: opacity .2s; } #center[aria-disabled=true] { cursor: default; } #center[aria-disabled=true] svg { opacity: .35; }
   .maplibregl-ctrl-attrib { font-family: "Geist Variable", sans-serif !important; }

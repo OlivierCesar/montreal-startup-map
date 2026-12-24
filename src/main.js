@@ -8,7 +8,7 @@ import { theme, setTheme, onSystemTheme } from './theme.js';
 
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
-const phone = matchMedia('(max-width: 759px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 759px)'), roomy = matchMedia('(min-width: 640px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const collator = new Intl.Collator('fr-CA', { sensitivity: 'base', numeric: true });
 const sorted = [...orgs].sort((a, b) => collator.compare(a.name, b.name));
 const tint = (e, t) => { e.style.setProperty('--c', t.color); e.style.setProperty('--k', t.ink); return e; };
@@ -348,7 +348,8 @@ const dockSheet = makeSheet($('dock'), [$('dock').querySelector('.grip'), $('sta
 const detailSheet = makeSheet($('detail'), [$('detail').querySelector('.grip'), $('head')], () => ({ full: 12, half: Math.round(innerHeight * .46), gone: innerHeight }), ['full', 'half', 'gone'], to => { if (to === 'gone') setTimeout(close, still.matches ? 0 : 260); });
 function fit() {
   // The area switch sits in the bar on a wide screen and first in the scrolling row on a phone.
-  phone.matches ? $('filters').prepend($('area')) : $('find').after($('area'));
+  const home = roomy.matches ? $('bar') : $('filters');
+  if ($('area').parentElement !== home) roomy.matches ? $('theme').before($('area')) : home.prepend($('area'));
   if (phone.matches) { dockSheet.to(state.list ? 'full' : rest()); if (current) detailSheet.to(detailSheet.at === 'gone' ? 'half' : detailSheet.at); }
   pages();
 }
