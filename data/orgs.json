@@ -571,7 +571,7 @@
  {
   "id": "behaviour-interactive",
   "name": "Behaviour Interactive",
-  "type": "startup",
+  "type": "company",
   "about": "Canada's largest independent game studio, best known for Dead by Daylight.",
   "sector": "Gaming",
   "round": "",
@@ -1541,7 +1541,7 @@
  {
   "id": "coveo",
   "name": "Coveo",
-  "type": "startup",
+  "type": "company",
   "about": "AI search and recommendations for the websites of large companies.",
   "sector": "AI",
   "round": "",
@@ -3249,7 +3249,7 @@
  {
   "id": "hopper",
   "name": "Hopper",
-  "type": "startup",
+  "type": "company",
   "about": "Travel app that helps people find the best price on flights, hotels and cars.",
   "sector": "Travel",
   "round": "",
@@ -4029,7 +4029,7 @@
  {
   "id": "lightspeed",
   "name": "Lightspeed",
-  "type": "startup",
+  "type": "company",
   "about": "Checkout, payments and inventory software for shops and restaurants.",
   "sector": "Commerce",
   "round": "",
@@ -5063,7 +5063,7 @@
  {
   "id": "nuvei",
   "name": "Nuvei",
-  "type": "startup",
+  "type": "company",
   "about": "Processes card and online payments for businesses.",
   "sector": "Fintech",
   "round": "",
@@ -8476,28 +8476,6 @@
   "checked": "2026-12-24"
  },
  {
-  "id": "google-montreal",
-  "name": "Google",
-  "type": "company",
-  "about": "Builds Safe Browsing and reCAPTCHA here, and does AI research.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://about.google/",
-  "address": "425 avenue Viger Ouest",
-  "city": "Montréal",
-  "postal": "H2Z 1W5",
-  "zone": "montreal",
-  "lat": 45.503108,
-  "lng": -73.562534,
-  "precision": "exact",
-  "sources": [
-   "https://about.google/intl/fr_ALL/company-info/locations/",
-   "https://blog.google/intl/en-ca/company-news/inside-google/a-snapshot-of-the-innovation-at-google-montreal/"
-  ],
-  "checked": "2026-12-24"
- },
- {
   "id": "microsoft-montreal",
   "name": "Microsoft",
   "type": "company",
@@ -8561,28 +8539,6 @@
   "checked": "2026-12-24"
  },
  {
-  "id": "sap-montreal",
-  "name": "SAP",
-  "type": "company",
-  "about": "Develops commerce and supply chain software for businesses.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.sap.com/canada/index.html",
-  "address": "5 Place Ville Marie, suite 1700",
-  "city": "Montréal",
-  "postal": "H3B 0B3",
-  "zone": "montreal",
-  "lat": 45.500757,
-  "lng": -73.569479,
-  "precision": "exact",
-  "sources": [
-   "https://www.sap.com/canada/about/company/office-locations/canada.html",
-   "https://news.sap.com/canada/2023/12/25-years-of-investment-in-sap-labs-montreal/"
-  ],
-  "checked": "2026-12-24"
- },
- {
   "id": "salesforce-montreal",
   "name": "Salesforce",
   "type": "company",
@@ -8600,27 +8556,6 @@
   "precision": "city",
   "sources": [
    "https://www.salesforce.com/ca/company/locations/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "servicenow-montreal",
-  "name": "ServiceNow",
-  "type": "company",
-  "about": "Automates office work, with an AI research team here.",
-  "sector": "AI",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.servicenow.com/research/",
-  "address": "6650 rue Saint-Urbain, suite 500",
-  "city": "Montréal",
-  "postal": "H2S 3G9",
-  "zone": "montreal",
-  "lat": 45.530285,
-  "lng": -73.613119,
-  "precision": "exact",
-  "sources": [
-   "https://www.servicenow.com/company/locations.html"
   ],
   "checked": "2026-12-24"
  },
@@ -8668,111 +8603,6 @@
   "checked": "2026-12-24"
  },
  {
-  "id": "rbc-borealis",
-  "name": "RBC Borealis",
-  "type": "company",
-  "about": "AI research and products for Royal Bank of Canada.",
-  "sector": "AI",
-  "round": "",
-  "roundDate": "",
-  "website": "https://rbcborealis.com/",
-  "address": "6666 rue Saint-Urbain, suite 310",
-  "city": "Montréal",
-  "postal": "H2S 3H1",
-  "zone": "montreal",
-  "lat": 45.530707,
-  "lng": -73.613631,
-  "precision": "exact",
-  "sources": [
-   "https://rbcborealis.com/careers/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "autodesk-montreal",
-  "name": "Autodesk",
-  "type": "company",
-  "about": "Home of its animation and effects tools, such as Maya and Flame.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.autodesk.com/ca-en",
-  "address": "10 rue Duke",
-  "city": "Montréal",
-  "postal": "H3C 2L7",
-  "zone": "montreal",
-  "lat": 45.495338,
-  "lng": -73.553376,
-  "precision": "exact",
-  "sources": [
-   "https://www.autodesk.com/company/contact-us/office-locations/americas"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "unity-montreal",
-  "name": "Unity",
-  "type": "company",
-  "about": "Engine used to build games and interactive 3D apps.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://unity.com/",
-  "address": "1751 rue Richardson, suite 3500",
-  "city": "Montréal",
-  "postal": "H3K 1G6",
-  "zone": "montreal",
-  "lat": 45.483942,
-  "lng": -73.562213,
-  "precision": "exact",
-  "sources": [
-   "https://unity.com/addresses"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "dassault-systemes-montreal",
-  "name": "Dassault Systèmes",
-  "type": "company",
-  "about": "3D design and simulation software for engineers.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.3ds.com/",
-  "address": "393 rue Saint-Jacques, suite 300",
-  "city": "Montréal",
-  "postal": "H2Y 1N9",
-  "zone": "montreal",
-  "lat": 45.501782,
-  "lng": -73.560176,
-  "precision": "exact",
-  "sources": [
-   "https://www.3ds.com/about/company/office-locations/canada/montreal"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "ovhcloud",
-  "name": "OVHcloud",
-  "type": "company",
-  "about": "Rents cloud servers from its own data centres.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.ovhcloud.com/en-ca/",
-  "address": "1801 avenue McGill College, suite 800",
-  "city": "Montréal",
-  "postal": "H3A 2N4",
-  "zone": "montreal",
-  "lat": 45.503039,
-  "lng": -73.572124,
-  "precision": "exact",
-  "sources": [
-   "https://www.ovhcloud.com/en-ca/terms-and-conditions/"
-  ],
-  "checked": "2026-12-24"
- },
- {
   "id": "oracle-montreal",
   "name": "Oracle",
   "type": "company",
@@ -8790,27 +8620,6 @@
   "precision": "exact",
   "sources": [
    "https://www.oracle.com/ca-fr/corporate/contact/field-offices/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "dayforce-montreal",
-  "name": "Dayforce",
-  "type": "company",
-  "about": "Payroll and HR software.",
-  "sector": "HR",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.dayforce.com/ca",
-  "address": "3 Place Ville Marie, suite 400",
-  "city": "Montréal",
-  "postal": "H3B 2E3",
-  "zone": "montreal",
-  "lat": 45.501756,
-  "lng": -73.569642,
-  "precision": "exact",
-  "sources": [
-   "https://www.dayforce.com/ca/contact"
   ],
   "checked": "2026-12-24"
  },
@@ -8836,91 +8645,6 @@
   "checked": "2026-12-24"
  },
  {
-  "id": "ericsson-montreal",
-  "name": "Ericsson",
-  "type": "company",
-  "about": "Researches and tests 5G networks at its Saint-Laurent campus.",
-  "sector": "Telecom",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.ericsson.com/en/about-us/company-facts/ericsson-worldwide/canada",
-  "address": "8275 route Transcanadienne",
-  "city": "Montréal",
-  "postal": "H4S 0B6",
-  "zone": "montreal",
-  "lat": 45.491182,
-  "lng": -73.727635,
-  "precision": "exact",
-  "sources": [
-   "https://www.ericsson.ca/fr",
-   "https://www.ericsson.com/en/about-us/company-facts/ericsson-worldwide/canada"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "ciena-montreal",
-  "name": "Ciena",
-  "type": "company",
-  "about": "Optical equipment that carries internet traffic over fibre.",
-  "sector": "Telecom",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.ciena.com/",
-  "address": "2351 boulevard Alfred-Nobel, suite N-300",
-  "city": "Montréal",
-  "postal": "H4S 2A9",
-  "zone": "montreal",
-  "lat": 45.484174,
-  "lng": -73.76077,
-  "precision": "exact",
-  "sources": [
-   "https://www.ciena.com/contact-us/worldwide/Montreal-Quebec-prx.html"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "bell",
-  "name": "Bell",
-  "type": "company",
-  "about": "Mobile, internet and TV provider, with its head office here.",
-  "sector": "Telecom",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.bce.ca/",
-  "address": "1 carrefour Alexander-Graham-Bell",
-  "city": "Montréal",
-  "postal": "H3E 3B3",
-  "zone": "montreal",
-  "lat": 45.472432,
-  "lng": -73.541344,
-  "precision": "exact",
-  "sources": [
-   "https://www.bce.ca/contact-us"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "videotron",
-  "name": "Vidéotron",
-  "type": "company",
-  "about": "Quebecor's mobile, internet and TV provider.",
-  "sector": "Telecom",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.videotron.com/",
-  "address": "612 rue Saint-Jacques",
-  "city": "Montréal",
-  "postal": "H3C 4M8",
-  "zone": "montreal",
-  "lat": 45.500972,
-  "lng": -73.560239,
-  "precision": "exact",
-  "sources": [
-   "https://www.sec.gov/Archives/edgar/data/890746/000141057825000472/vi-20241231x20f.htm"
-  ],
-  "checked": "2026-12-24"
- },
- {
   "id": "cogeco",
   "name": "Cogeco",
   "type": "company",
@@ -8938,516 +8662,6 @@
   "precision": "exact",
   "sources": [
    "https://corpo.cogeco.com/cgo/en/contact-us"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "cgi",
-  "name": "CGI",
-  "type": "company",
-  "about": "IT consulting for companies and governments, run from Montréal.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.cgi.com/",
-  "address": "1350 boulevard René-Lévesque Ouest, 25th floor",
-  "city": "Montréal",
-  "postal": "H3G 1T4",
-  "zone": "montreal",
-  "lat": 45.496101,
-  "lng": -73.572086,
-  "precision": "exact",
-  "sources": [
-   "https://www.cgi.com/canada/en-ca/cgi-in-montreal"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "accenture-montreal",
-  "name": "Accenture",
-  "type": "company",
-  "about": "Technology consulting for large companies.",
-  "sector": "Software",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.accenture.com/ca-en",
-  "address": "5 Place Ville Marie, suite 1520",
-  "city": "Montréal",
-  "postal": "H3B 2G2",
-  "zone": "montreal",
-  "lat": 45.500757,
-  "lng": -73.569479,
-  "precision": "exact",
-  "sources": [
-   "https://www.accenture.com/content/dam/accenture/final/accenture-com/document-4/Certificate-ISO-14001-2015-UKAS-August-7-2025.pdf"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "morgan-stanley-montreal",
-  "name": "Morgan Stanley",
-  "type": "company",
-  "about": "Technology centre that builds systems for the bank.",
-  "sector": "Fintech",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.morganstanley.ca/en/about-us/montreal",
-  "address": "700 rue Wellington, suite 2000",
-  "city": "Montréal",
-  "postal": "H3C 3S4",
-  "zone": "montreal",
-  "lat": 45.498001,
-  "lng": -73.554931,
-  "precision": "exact",
-  "sources": [
-   "https://www.morganstanley.ca/en/about-us",
-   "https://www.morganstanley.ca/en/about-us/montreal"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "genetec",
-  "name": "Genetec",
-  "type": "company",
-  "about": "Software for security cameras and door access.",
-  "sector": "Security",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.genetec.com/",
-  "address": "2280 boulevard Alfred-Nobel",
-  "city": "Montréal",
-  "postal": "H4S 2A4",
-  "zone": "montreal",
-  "lat": 45.478839,
-  "lng": -73.761236,
-  "precision": "exact",
-  "sources": [
-   "https://www.genetec.com/contact-us"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "matrox-video",
-  "name": "Matrox Video",
-  "type": "company",
-  "about": "Hardware and software for broadcasting and streaming video.",
-  "sector": "Electronics",
-  "round": "",
-  "roundDate": "",
-  "website": "https://video.matrox.com/en",
-  "address": "1055 boulevard Saint-Régis",
-  "city": "Dorval",
-  "postal": "H9P 2T4",
-  "zone": "montreal",
-  "lat": 45.491876,
-  "lng": -73.767198,
-  "precision": "exact",
-  "sources": [
-   "https://video.matrox.com/en/contact-us/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "teledyne-dalsa",
-  "name": "Teledyne DALSA",
-  "type": "company",
-  "about": "Cameras and image sensors for factories, medicine and science.",
-  "sector": "Electronics",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.teledynedalsa.com/",
-  "address": "880 rue McCaffrey",
-  "city": "Montréal",
-  "postal": "H4T 2C7",
-  "zone": "montreal",
-  "lat": 45.486204,
-  "lng": -73.713137,
-  "precision": "exact",
-  "sources": [
-   "https://www.teledynedalsa.com/en/contact/office-locations/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "sita-montreal",
-  "name": "SITA",
-  "type": "company",
-  "about": "IT and communications for airlines and airports.",
-  "sector": "Aerospace",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.sita.aero/",
-  "address": "770 rue Sherbrooke Ouest, suite 2300",
-  "city": "Montréal",
-  "postal": "H3A 1G1",
-  "zone": "montreal",
-  "lat": 45.504021,
-  "lng": -73.573965,
-  "precision": "exact",
-  "sources": [
-   "https://www.sita.aero/globalassets/docs/other/sita-iso14001-certificate-bsi-atl_yul_lon_gva_sin_bur_rom-exp2023.pdf",
-   "https://monmontreal.ca/employeurs/sita/a-propos"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "cae",
-  "name": "CAE",
-  "type": "company",
-  "about": "Builds flight simulators and trains pilots.",
-  "sector": "Aerospace",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.cae.com/",
-  "address": "8585 chemin de la Côte-de-Liesse",
-  "city": "Montréal",
-  "postal": "H4T 1G6",
-  "zone": "montreal",
-  "lat": 45.476723,
-  "lng": -73.708792,
-  "precision": "exact",
-  "sources": [
-   "https://www.cae.com/contact-us/",
-   "https://www.cae.com/civil-aviation/locations/cae-montreal/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "bombardier",
-  "name": "Bombardier",
-  "type": "company",
-  "about": "Designs and builds business jets.",
-  "sector": "Aerospace",
-  "round": "",
-  "roundDate": "",
-  "website": "https://bombardier.com/en",
-  "address": "400 chemin de la Côte-Vertu Ouest",
-  "city": "Dorval",
-  "postal": "H4S 1Y9",
-  "zone": "montreal",
-  "lat": 45.473635,
-  "lng": -73.730408,
-  "precision": "exact",
-  "sources": [
-   "https://ised-isde.canada.ca/cc/lgcy/fdrlCrpDtls.html?corpId=8369470&lang=eng"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "mda-space",
-  "name": "MDA Space",
-  "type": "company",
-  "about": "Builds satellites and their antennas.",
-  "sector": "Aerospace",
-  "round": "",
-  "roundDate": "",
-  "website": "https://mda.space/",
-  "address": "21025 route Transcanadienne",
-  "city": "Sainte-Anne-de-Bellevue",
-  "postal": "H9X 3R2",
-  "zone": "montreal",
-  "lat": 45.42382,
-  "lng": -73.927408,
-  "precision": "exact",
-  "sources": [
-   "https://mda.space/contact/canada"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "pratt-whitney-canada",
-  "name": "Pratt & Whitney Canada",
-  "type": "company",
-  "about": "Designs and builds engines for planes and helicopters.",
-  "sector": "Aerospace",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.rtx.com/en/prattwhitney",
-  "address": "1000 boulevard Marie-Victorin",
-  "city": "Longueuil",
-  "postal": "J4G 1A1",
-  "zone": "greater",
-  "lat": 45.55372,
-  "lng": -73.495093,
-  "precision": "exact",
-  "sources": [
-   "https://www.rtx.com/fr/prattwhitney/our-company/about/contacts"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "ubisoft-montreal",
-  "name": "Ubisoft Montréal",
-  "type": "company",
-  "about": "Studio behind Assassin's Creed, Far Cry and Rainbow Six.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://montreal.ubisoft.com/en/",
-  "address": "5505 boulevard Saint-Laurent, suite 2000",
-  "city": "Montréal",
-  "postal": "H2T 1S6",
-  "zone": "montreal",
-  "lat": 45.526068,
-  "lng": -73.597752,
-  "precision": "exact",
-  "sources": [
-   "https://montreal.ubisoft.com/en/contact-us/",
-   "https://montreal.ubisoft.com/en/our-games/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "ea-motive",
-  "name": "EA Motive",
-  "type": "company",
-  "about": "Electronic Arts studio working on Iron Man and Battlefield.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.ea.com/ea-studios/motive",
-  "address": "2200 rue Stanley",
-  "city": "Montréal",
-  "postal": "H3A 1R6",
-  "zone": "montreal",
-  "lat": 45.500544,
-  "lng": -73.577026,
-  "precision": "exact",
-  "sources": [
-   "https://www.ea.com/fr-ca/ea-studios/motive/studio",
-   "https://www.ea.com/ea-studios/motive/news/motive-is-growing-update-from-patrick-klaus-gm"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "wb-games-montreal",
-  "name": "WB Games Montréal",
-  "type": "company",
-  "about": "Warner Bros. studio behind Gotham Knights and Batman: Arkham Origins.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://wbgamesmontreal.com/",
-  "address": "888 boulevard de Maisonneuve Est, suite 600",
-  "city": "Montréal",
-  "postal": "H2L 4S8",
-  "zone": "montreal",
-  "lat": 45.516669,
-  "lng": -73.559628,
-  "precision": "exact",
-  "sources": [
-   "https://wbgamesmontreal.com/contact/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "eidos-montreal",
-  "name": "Eidos-Montréal",
-  "type": "company",
-  "about": "Studio behind Deus Ex and Marvel's Guardians of the Galaxy.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.eidosmontreal.com/",
-  "address": "400 boulevard de Maisonneuve Ouest, 5th floor",
-  "city": "Montréal",
-  "postal": "H3A 1L4",
-  "zone": "montreal",
-  "lat": 45.506263,
-  "lng": -73.5694,
-  "precision": "exact",
-  "sources": [
-   "https://www.eidosmontreal.com/contact/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "gameloft-montreal",
-  "name": "Gameloft Montréal",
-  "type": "company",
-  "about": "Studio behind Disney Dreamlight Valley.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.gameloft.com/gameloft-studios/montreal",
-  "address": "7250 rue Marconi",
-  "city": "Montréal",
-  "postal": "H2R 2Z5",
-  "zone": "montreal",
-  "lat": 45.532228,
-  "lng": -73.622094,
-  "precision": "exact",
-  "sources": [
-   "https://www.gameloft.com/gameloft-studios/montreal"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "epic-games-montreal",
-  "name": "Epic Games",
-  "type": "company",
-  "about": "Works on Fortnite and Unreal Engine.",
-  "sector": "Gaming",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.epicgames.com/",
-  "address": "",
-  "city": "Montréal",
-  "postal": "",
-  "zone": "montreal",
-  "lat": null,
-  "lng": null,
-  "precision": "city",
-  "sources": [
-   "https://www.lapresse.ca/affaires/economie/quebec/201811/03/01-5202830-fortnite-atterrit-a-montreal.php",
-   "https://builtinmontreal.com/job/senior-engine-programmer-verse-framework/12453085"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "framestore-montreal",
-  "name": "Framestore",
-  "type": "company",
-  "about": "Visual effects for films and series.",
-  "sector": "Visual effects",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.framestore.com/",
-  "address": "5455 avenue de Gaspé, suite 900",
-  "city": "Montréal",
-  "postal": "H2T 3B3",
-  "zone": "montreal",
-  "lat": 45.527188,
-  "lng": -73.595638,
-  "precision": "exact",
-  "sources": [
-   "https://www.framestore.com/contact"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "rodeo-fx",
-  "name": "Rodeo FX",
-  "type": "company",
-  "about": "Visual effects for films, series and ads, from Old Montréal.",
-  "sector": "Visual effects",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.rodeofx.com/",
-  "address": "99 rue Prince, suite 300",
-  "city": "Montréal",
-  "postal": "H3C 2M7",
-  "zone": "montreal",
-  "lat": 45.496995,
-  "lng": -73.555234,
-  "precision": "exact",
-  "sources": [
-   "https://www.rodeofx.com/contact"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "dneg-montreal",
-  "name": "DNEG",
-  "type": "company",
-  "about": "Visual effects and animation for films and series.",
-  "sector": "Visual effects",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.dneg.com/",
-  "address": "1155 rue Metcalfe, suite 1200",
-  "city": "Montréal",
-  "postal": "H3B 2V6",
-  "zone": "montreal",
-  "lat": 45.499999,
-  "lng": -73.570384,
-  "precision": "exact",
-  "sources": [
-   "https://www.dneg.com/location/montreal"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "cinesite-montreal",
-  "name": "Cinesite",
-  "type": "company",
-  "about": "Animated films and visual effects.",
-  "sector": "Visual effects",
-  "round": "",
-  "roundDate": "",
-  "website": "https://cinesite.com/",
-  "address": "250 rue Saint-Antoine Ouest, suite 500",
-  "city": "Montréal",
-  "postal": "H2Y 0A3",
-  "zone": "montreal",
-  "lat": 45.503666,
-  "lng": -73.559613,
-  "precision": "exact",
-  "sources": [
-   "https://cinesite.com/contacts-2/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "moment-factory",
-  "name": "Moment Factory",
-  "type": "company",
-  "about": "Light, sound and video shows for public places and concerts.",
-  "sector": "Culture",
-  "round": "",
-  "roundDate": "",
-  "website": "https://momentfactory.com/",
-  "address": "6250 avenue du Parc",
-  "city": "Montréal",
-  "postal": "H2V 4H8",
-  "zone": "montreal",
-  "lat": 45.526217,
-  "lng": -73.612463,
-  "precision": "exact",
-  "sources": [
-   "https://momentfactory.com/pages/contact"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "stingray",
-  "name": "Stingray",
-  "type": "company",
-  "about": "Music channels and streaming, plus audio ads in stores.",
-  "sector": "Music",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.stingray.com/",
-  "address": "730 rue Wellington",
-  "city": "Montréal",
-  "postal": "H3C 1T4",
-  "zone": "montreal",
-  "lat": 45.497311,
-  "lng": -73.555295,
-  "precision": "exact",
-  "sources": [
-   "https://www.stingray.com/contact/"
-  ],
-  "checked": "2026-12-24"
- },
- {
-  "id": "ssense",
-  "name": "SSENSE",
-  "type": "company",
-  "about": "Online store for luxury fashion and streetwear.",
-  "sector": "Commerce",
-  "round": "",
-  "roundDate": "",
-  "website": "https://www.ssense.com/",
-  "address": "333 rue Chabanel Ouest, suite 900",
-  "city": "Montréal",
-  "postal": "H2N 2E7",
-  "zone": "montreal",
-  "lat": 45.539931,
-  "lng": -73.65489,
-  "precision": "exact",
-  "sources": [
-   "https://www.ssense.com/en-ca/customer-service/contact-us"
   ],
   "checked": "2026-12-24"
  }
