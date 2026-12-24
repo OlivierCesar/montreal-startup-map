@@ -58,7 +58,7 @@
   .dot::before { border-radius: 50%; }
 
   /* Cards */
-  .org { border-radius: 24px; padding: 16px 18px; height: 150px; } .org .row::after { border-radius: 24px; } .org .about { margin-top: 8px; }
+  .org { border-radius: 24px; padding: 16px 18px; height: 150px; } .org .row::after { border-radius: 24px; } .org .about { margin-top: 8px; flex: none; } .org .round { line-height: 1.15; } .org .site { white-space: nowrap; }
   .org.sel { background: var(--peach); box-shadow: 0 0 0 1px var(--ink); }
   .site { color: var(--ink) !important; font-weight: 500; }
   #none { border-radius: 24px; }
