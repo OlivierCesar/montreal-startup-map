@@ -1,16 +1,11 @@
 :root {
-  --ink: #0B1220; --soft: #46525E; --quiet: #64707C; --line: #E3E8EC; --wash: #F3F6F8; --card: #fff; --ground: #FCFDFD; --accent: #1F4FFF; --on: #0B1220; --on-ink: #fff;
-  --lift: 0 0 0 1px rgb(11 18 32 / .07), 0 1px 2px rgb(11 18 32 / .05), 0 6px 20px -6px rgb(11 18 32 / .12);
   --out: cubic-bezier(.23, 1, .32, 1); --drawer: cubic-bezier(.32, .72, 0, 1);
   --edge: 16px; --side: 400px; --dock: 208px; color-scheme: light;
 }
-:root[data-theme=dark] {
-  --ink: #EDF1F4; --soft: #AEB8C1; --quiet: #8A959F; --line: #2A3036; --wash: #1F2429; --card: #16191C; --ground: #0F1113; --accent: #3A66FF; --on: #EDF1F4; --on-ink: #0B1220;
-  --lift: 0 0 0 1px rgb(255 255 255 / .1), 0 8px 24px -6px rgb(0 0 0 / .6); color-scheme: dark;
-}
+:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
-body { height: 100dvh; font: 440 14px/1.45 "Archivo Variable", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--ground); overflow: hidden; -webkit-font-smoothing: antialiased; }
+body { height: 100dvh; font: 440 14px/1.45 "Geist Variable", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--ground); overflow: hidden; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 ul { list-style: none; padding: 0; }
@@ -39,7 +34,7 @@ svg { width: 20px; flex: none; display: block; } svg:not(.mark) { fill: none; st
 #tip .tile { grid-row: auto; width: 26px; height: 26px; border-radius: 8px; font-size: 11px; } #tip .tile.logo { padding: 3.5px; box-shadow: inset 0 0 0 1.5px var(--c); } #tip .tile.full { padding: 1.5px; } #tip .tile.full img { border-radius: 6.5px; }
 .dot { display: flex; align-items: center; gap: 8px; } .dot::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; } .dot span { margin-left: auto; padding-left: 14px; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .maplibregl-ctrl-bottom-right { bottom: var(--dock) !important; right: 8px !important; transition: right .3s var(--out); }
-.maplibregl-ctrl-attrib { font: 440 11.5px/1.5 "Archivo Variable", sans-serif !important; color: var(--quiet) !important; background: color-mix(in srgb, var(--ground) 80%, transparent) !important; border-radius: 7px !important; } .maplibregl-ctrl-attrib a { color: var(--quiet) !important; }
+.maplibregl-ctrl-attrib { font: 440 11.5px/1.5 "Geist Variable", sans-serif !important; color: var(--quiet) !important; background: color-mix(in srgb, var(--ground) 80%, transparent) !important; border-radius: 7px !important; } .maplibregl-ctrl-attrib a { color: var(--quiet) !important; }
 :root[data-theme=dark] .maplibregl-ctrl-attrib-button { filter: invert(1); background-color: transparent; }
 
 /* Floating bar and chips */

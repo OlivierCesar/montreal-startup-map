@@ -1,8 +1,7 @@
-import { LOOK } from './looks/index.js';
-// One palette per theme for the map. The interface colours are the matching variables in style.css.
-export const MAPS = LOOK.maps ?? {
-  light: { land: '#FCFDFD', block: '#F5F7F8', park: '#EDF5EE', water: '#DDE7F1', building: '#EFF2F4', minor: '#EBEEF1', rail: '#DFE4E8', street: '#E3E8EC', highway: '#D3DAE0', roadText: '#7B8791', placeText: '#3D4A55', halo: '#FCFDFD', label: '#0B1220', labelHalo: '#FFFFFF', cells: 1 },
-  dark: { land: '#0F1113', block: '#131619', park: '#121A16', water: '#1C2530', building: '#1A1E22', minor: '#1D2125', rail: '#23282D', street: '#262B30', highway: '#343B42', roadText: '#77828C', placeText: '#A3AEB8', halo: '#0F1113', label: '#EDF1F4', labelHalo: '#0F1113', cells: .85 },
+// One palette per theme for the map. The interface colours are the matching variables in look.css.
+export const MAPS = {
+  light: { land: '#F0EEE6', block: '#EBE8DD', park: '#DDE2CB', water: '#D3DFDC', wave: '#B4C8C5', building: '#E5E1D5', minor: '#E2DED1', rail: '#D3CEBF', street: '#DAD5C6', highway: '#CBC5B3', roadText: '#87867F', placeText: '#3D3D3A', halo: '#F0EEE6', label: '#141413', labelHalo: '#F0EEE6', cells: 1 },
+  dark: { land: '#1A1A18', block: '#1E1E1B', park: '#20251B', water: '#1C2827', wave: '#2C3D3B', building: '#262521', minor: '#282723', rail: '#2E2D28', street: '#322F29', highway: '#423E35', roadText: '#87867F', placeText: '#C2C0B6', halo: '#1A1A18', label: '#FAF9F5', labelHalo: '#1A1A18', cells: .9 },
 };
 const system = matchMedia('(prefers-color-scheme: dark)');
 const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };

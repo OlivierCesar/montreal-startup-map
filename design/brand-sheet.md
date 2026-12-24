@@ -1,23 +1,20 @@
-# Brand sheet, version 2
+# Brand sheet, version 3: Field guide
 
-**Idea:** the city stays almost white, and the organizations bring the colour.
+**Idea:** a naturalist's plate book of the city. Olivier picked it from three versions on 2026-12-23.
 
 | Part | Rule |
 |---|---|
-| Type | Archivo only. Bold and tight for names, regular for the rest |
-| Light and dark | Ink `#0B1220` on `#FCFDFD`; light text `#EDF1F4` on `#0F1113`. Accent `#1F4FFF` for links and the open organization |
-| Types | Startups `#1F4FFF`, accelerators `#FF6A2B`, investors `#00856F`, spaces `#FFB91F`, labs `#8E3BEB`, support `#DB2777`. A label always goes with the colour |
-| Tile | One organization is a rounded square with its logo in a rim of its type colour (two letters if there is no logo). Several are a folder with three of their logos, the count and a bar split by type. The open one gets a blue ring and a name pill |
-| Colour layer | See-through squares, one layer per type, in line with the street grid: 210 m on the island, 520 m for the region. Stronger where a type is dense, fading out from zoom 11.4 to 12.9. Types fade in and out with the filters |
-| Components | Floating cards, 16 px corners, one thin outline and one soft shadow. Pills for filters |
-| Motion | The camera glides, sheets follow the finger, colour cross-fades. No bounce. None with reduced motion |
+| Type | Source Serif 4 for names, titles and places; Geist for the interface; Geist Mono, small capitals, for labels and counts. All free |
+| Light | Canvas `#F0EEE6`, cards `#FAF9F5`, text `#141413`, hairline `#CCCBC8`, peach `#F5E3C7` for what is selected |
+| Dark | Canvas `#1A1A18`, cards `#262624`, text `#FAF9F5` |
+| Clay `#D97757` | Only on "Visit" and around the open organization on the map |
+| Types | Startups `#2F5D8C`, accelerators `#8C5A2E`, investors `#5B7A3A`, spaces `#DBA531`, labs `#6E4F93`, support `#A8456B`. A label always goes with the colour |
+| Pins | One organization is a round window with its logo in a ring of its type colour. Several are a printed plate: three logos, the count, a bar split by type |
+| Map | Engraved waves on the water. Dots like old print show where a type is dense |
+| Drawings | One per type, on the open card: seedling, fern, acorn, honeycomb, mushroom, maple leaf |
+| Surfaces | Flat, hairlines, no shadows. 24 px cards, a dark footer, buttons rounded at the bottom only |
+| Widest view | Every organization just fits, on any screen. Fog in the shape of the screen closes the edges, under the pins |
+| Groups | A click goes deep: single buildings in two clicks from Montréal, three from Greater Montréal |
+| Motion | Calm: the camera glides, drawings grow in. None with reduced motion |
 
-## References
-
-| Reference | What it gave |
-|---|---|
-| [London Startup Map](https://londonstartupmap.com/) | Full-screen map, floating bar, pill filters, tiles as pins, card strip, details on the right, list view, themes |
-| [Dhruv's map film](https://x.com/Dhruv_Syam/status/2135720754952192256) | Near-white canvas, crisp see-through data layers that overlap and cross-fade |
-| [mapcn](https://mapcn.vercel.app/), from [Rhys Sullivan's post](https://x.com/RhysSullivan/status/2006788979329483233) | Grouped rounded controls, popup cards over pins, neutral dark map. Rebuilt in plain JavaScript; no code copied |
-
-Not copied: ads, jobs and events.
+It mixes Anthropic (parchment, serif, flat), Vercel (mono labels) and Notion (the peach mark). The layout comes from [London Startup Map](https://londonstartupmap.com/). The other two versions, Grid and Scrapbook, are in commit `f1dc9b8`.

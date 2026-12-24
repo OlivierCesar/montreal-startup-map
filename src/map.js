@@ -2,31 +2,31 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { basemap, tileProtocol } from './basemap.js';
 import { cells, showCells } from './cells.js';
-import { drawPill, drawTile, logosOf, pillInk, PICS, picsOf, sizeOf, tileId } from './tiles.js';
-import { drawWaves } from './looks/draw.js';
-import { LOOK, ROOT } from './looks/index.js';
+import { drawPill, drawTile, drawWaves, logosOf, PICS, picsOf, sizeOf, tileId } from './tiles.js';
+import { fog, hold, home } from './home.js';
 import { MAPS } from './theme.js';
-import { TYPES, typeOf } from './data.js';
+import { orgs, TYPES, typeOf } from './data.js';
 
 // Locals call the direction of boulevard Saint-Laurent "north". It is really about 56 degrees west of north.
 export const CITY_NORTH = -56;
-export const VIEWS = {
-  montreal: [[-73.655, 45.470], [-73.535, 45.555]],
-  greater: [[-73.985, 45.43], [-73.42, 45.75]],
-};
-const FONT = LOOK.font ?? 'Archivo Variable', PLACES = LOOK.places ?? FONT;
+const ISLAND = [[-73.655, 45.470], [-73.535, 45.555]], PINNED = orgs.filter(o => o.place).map(o => [o.lng, o.lat]);
+const FONT = 'Geist Variable', PLACES = 'Plate Serif';
 const RATIO = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
 
 export async function createMap(el, { onOrg, onPlace, onMove, describe, view, area, pad, theme }) {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('WebGL 2 is not available');
-  await Promise.all([...[500, 680].map(w => `${w} 14px "${FONT}"`), ...(LOOK.places ? [`500 14px "${PLACES}"`] : []), ...(LOOK.load ?? [])].map(f => document.fonts.load(f)));
+  await Promise.all([`500 14px "${FONT}"`, `600 14px "${FONT}"`, `500 14px "${PLACES}"`, `700 20px "${PLACES}"`].map(f => document.fonts.load(f)));
   maplibregl.setWorkerUrl(workerUrl);
-  maplibregl.addProtocol('mtl', tileProtocol(ROOT));
+  maplibregl.addProtocol('mtl', tileProtocol(new URL('./', document.baseURI)));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // Measured again when the screen or the direction of the map changes.
+  const measure = bearing => home(PINNED, bearing, el.clientWidth, el.clientHeight, pad(false));
+  let wide = measure(view ? view[3] : CITY_NORTH);
   const map = new maplibregl.Map({
-    container: el, style: basemap(MAPS[theme], FONT, PLACES), minZoom: 8.4, maxZoom: 18, maxBounds: [[-74.95, 44.88], [-72.45, 46.2]],
+    container: el, style: basemap(MAPS[theme], FONT, PLACES), minZoom: 6, maxZoom: 18,
+    transformConstrain: (c, z) => { const h = hold(wide, c, z); return { center: new maplibregl.LngLat(h.lng, h.lat), zoom: h.zoom }; },
     bearing: view ? view[3] : CITY_NORTH, attributionControl: false, pitchWithRotate: false, maxPitch: 0,
-    ...(view ? { center: [view[0], view[1]], zoom: view[2] } : { bounds: VIEWS[area], fitBoundsOptions: { bearing: CITY_NORTH, padding: pad() } }),
+    ...(view ? { center: [view[0], view[1]], zoom: view[2] } : area === 'greater' ? { center: wide.center, zoom: wide.zoom } : { bounds: ISLAND, fitBoundsOptions: { bearing: CITY_NORTH, padding: pad() } }),
   });
   map.addControl(new maplibregl.AttributionControl({ compact: innerWidth < 760 }), 'bottom-right');
   map.getCanvas().setAttribute('aria-label', 'Map of organizations. The cards have the same information.');
@@ -43,6 +43,8 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   await new Promise((ok, fail) => { map.on('error', e => loaded ? console.warn(e.error) : fail(e.error)); map.once('load', ok); });
   loaded = true;
 
+  const frame = () => { const out = map.getZoom() < wide.zoom + .02; wide = measure(map.getBearing()); map.getSource('fog').setData(fog(wide)); map.jumpTo({ center: out ? wide.center : map.getCenter(), zoom: out ? wide.zoom : map.getZoom() }); };
+  map.getSource('fog').setData(fog(wide)); map.on('resize', frame); map.on('rotateend', frame);
   map.addImage('pill', ...drawPill(RATIO));
   const sums = Object.fromEntries(TYPES.map((t, i) => [`t${i}`, ['+', ['get', `t${i}`]]]));
   map.addSource('orgs', { type: 'geojson', data: empty(), cluster: true, clusterRadius: 70, clusterMaxZoom: 14, clusterProperties: { n: ['+', ['get', 'n']], ...sums, pics: [['slice', ['concat', ['accumulated'], ['get', 'pics']], 0, PICS], ['get', 'pics']], more: [['slice', ['concat', ['accumulated'], ['get', 'more']], 0, PICS], ['get', 'more']] } });
@@ -57,7 +59,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     { id: 'orgs', type: 'symbol', source: 'orgs', layout: { 'icon-image': tileId(t), 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
     // The chosen organization is drawn again on top, so it stays visible even inside a cluster.
     { id: 'focus', type: 'symbol', source: 'focus', layout: { 'icon-image': tileId(t, 'f'), 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
-    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': pillInk } },
+    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#FAF9F5' } },
   ];
   own(theme).forEach(l => map.addLayer(l));
 
@@ -76,24 +78,24 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
     hide();
     const p = f.properties;
     if (p.cluster) {
-      const z = await map.getSource('orgs').getClusterExpansionZoom(p.cluster_id);
-      go({ center: f.geometry.coordinates, zoom: Math.min(z + .35, 16.2) }, 520);
+      const s = map.getSource('orgs'), [z, inside] = await Promise.all([s.getClusterExpansionZoom(p.cluster_id), s.getClusterLeaves(p.cluster_id, Infinity, 0)]);
+      go(dive(inside.map(l => l.geometry.coordinates), z), 700);
     } else if (p.n > 1) onPlace(p.place); else onOrg(p.id);
   });
   if (matchMedia('(hover: hover)').matches) {
     const show = async (p, coordinates, key) => {
       const places = p.cluster ? (await map.getSource('orgs').getClusterLeaves(p.cluster_id, Infinity, 0).catch(() => [])).map(f => f.properties.place) : [p.place];
       if (key !== tipFor || map.isMoving()) return;
-      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) / 2, b = pad(), H = el.clientHeight, west = b.rail ?? 0;
+      const many = p.n > 1, at = map.project(coordinates), gap = 12 + sizeOf(p.n) / 2, b = pad(), H = el.clientHeight;
       tip.classList.toggle('many', many); tip.style.maxHeight = many ? `${Math.min(400, H - b.top - b.bottom + 20)}px` : ''; tip.replaceChildren(...describe(p, places));
-      const free = [at.x - gap - 4 - west, el.clientWidth - b.right - 14 - at.x - gap], right = free[1] >= 380 || free[1] >= free[0], wide = Math.max(220, Math.min(380, free[+right]));
+      const free = [at.x - gap - 4, el.clientWidth - b.right - 14 - at.x - gap], right = free[1] >= 380 || free[1] >= free[0], wide = Math.max(220, Math.min(380, free[+right]));
       tip.style.width = many ? wide + 'px' : ''; tip.classList.toggle('slim', many && wide < 320);
       const w = tip.offsetWidth, h = tip.offsetHeight;
       if (many) { // Beside the group, on the side with room, and clear of the bars.
         const y = Math.max(b.top - 14, Math.min(H - b.bottom + 6 - h, at.y - h / 2));
-        tip.dataset.side = right ? 'right' : 'left'; tip.style.translate = `${right ? at.x + gap - 4 : Math.max(8 + west, at.x - gap + 4 - w)}px ${y}px`;
+        tip.dataset.side = right ? 'right' : 'left'; tip.style.translate = `${right ? at.x + gap - 4 : Math.max(8, at.x - gap + 4 - w)}px ${y}px`;
       } else {
-        const below = at.y - gap - h < b.top - 30, half = w / 2 + 12, x = Math.max(half + west, Math.min(el.clientWidth - half, at.x));
+        const below = at.y - gap - h < b.top - 30, half = w / 2 + 12, x = Math.max(half, Math.min(el.clientWidth - half, at.x));
         tip.dataset.side = below ? 'below' : 'above';
         tip.style.translate = `calc(${x}px - 50%) ${below ? at.y + gap + 'px' : `calc(${at.y - gap}px - 100%)`}`;
       }
@@ -116,6 +118,17 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
   function go(to, duration = 900) {
     const o = { ...(to.center ? { offset: shift() } : {}), duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4, ...to };
     map.easeTo(o);
+  }
+  // A click on a group goes deep: two or three clicks from anywhere to the street, where every building stands alone.
+  // A small group fills the screen. A large one jumps to where most of its members are.
+  function dive(at, open) {
+    const now = map.getZoom(), px = at.map(c => map.project(c)), p = pad(), free = [el.clientWidth - p.left - p.right, el.clientHeight - p.top - p.bottom];
+    const span = q => { const x = q.map(a => a.x), y = q.map(a => a.y), b = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; return { mid: map.unproject([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]), fit: now + Math.log2(Math.min(free[0] / (b[1] - b[0] + 1), free[1] / (b[3] - b[2] + 1))) - .25 }; };
+    const all = span(px), step = Math.max(open + .35, now + 2.4), street = z => Math.min(16.4, z > 14.2 ? Math.max(z, 15.2) : z);
+    if (at.length <= 12 || all.fit >= step) return { center: all.mid, zoom: street(Math.max(all.fit, open + .35)) };
+    const zoom = street(step), k = 2 ** (zoom - now) * 2.2, near = q => px.filter(a => Math.abs(a.x - q.x) < free[0] / k && Math.abs(a.y - q.y) < free[1] / k);
+    const best = px.map(near).reduce((a, b) => b.length > a.length ? b : a);
+    return { center: span(best).mid, zoom };
   }
   const feature = (place, g) => {
     const t = TYPES.map(() => 0); g.forEach(o => t[typeOf[o.type].i]++);
@@ -153,7 +166,7 @@ export async function createMap(el, { onOrg, onPlace, onMove, describe, view, ar
       const p = map.project([o.lng, o.lat]), b = pad(), c = map.getContainer();
       if (p.x < b.left || p.y < b.top || p.x > c.clientWidth - b.right || p.y > c.clientHeight - b.bottom) go({ center: [o.lng, o.lat] }, 600);
     },
-    showArea(a, duration = 1400) { const c = map.cameraForBounds(VIEWS[a], { bearing: map.getBearing(), padding: pad() }); map.easeTo({ center: c.center, zoom: c.zoom, duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4 }); },
+    showArea(a, duration = 1400) { const c = a === 'greater' ? wide : map.cameraForBounds(ISLAND, { bearing: map.getBearing(), padding: pad() }); map.easeTo({ center: c.center, zoom: c.zoom, duration: still.matches ? 0 : duration, easing: t => 1 - (1 - t) ** 4 }); },
   };
 }
 const empty = () => ({ type: 'FeatureCollection', features: [] });

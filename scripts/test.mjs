@@ -8,8 +8,7 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
 await new Promise(r => server.once('listening', r));
-// `--look=grid` runs the same tests on a design version, which lives in a folder of its own and shares the site's files.
-const LOOK = process.argv.find(a => a.startsWith('--look='))?.slice(7), site = `http://localhost:${server.address().port}${SUB}`, base = site + (LOOK ? `v/${LOOK}/` : '');
+const base = `http://localhost:${server.address().port}${SUB}`;
 const orgs = JSON.parse(fs.readFileSync('data/orgs.json')), island = orgs.filter(o => o.zone === 'montreal');
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 let failed = 0, passed = 0; const noise = [];
@@ -18,7 +17,7 @@ const yes = (n, v) => eq(n, !!v, true);
 async function open(q = '', o = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(10000);
   p.on('console', m => ['error', 'warning'].includes(m.type()) && noise.push(m.text())); p.on('pageerror', e => noise.push(e.message));
-  p.on('response', r => r.status() >= 400 && noise.push(`${r.status()} ${r.url()}`)); p.on('request', r => !r.url().startsWith(site) && !/^(blob|data):/.test(r.url()) && noise.push('outside request ' + r.url()));
+  p.on('response', r => r.status() >= 400 && noise.push(`${r.status()} ${r.url()}`)); p.on('request', r => !r.url().startsWith(base) && !/^(blob|data):/.test(r.url()) && noise.push('outside request ' + r.url()));
   await p.goto(base + q); await p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 20000 }); return p;
 }
 const count = p => p.locator('#count').textContent().then(parseInt);
@@ -57,13 +56,12 @@ const desktop = async () => {
   const s = await open(link.slice(base.length)); eq('shared link restores the card', await s.locator('#detail h2').textContent(), 'École des entrepreneurs du Québec'); await s.context().close();
   await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready);
   const name = () => p.locator('#list .name').first().textContent(), byName = [...island].sort((a, b) => new Intl.Collator('fr-CA', { sensitivity: 'base', numeric: true }).compare(a.name, b.name));
-  for (const width of [1440, 1024, 800]) { await p.setViewportSize({ width, height: 900 }); yes(`${width}px: the bar fits`, await p.evaluate(() => document.querySelector('#bar').lastElementChild.getBoundingClientRect().right <= innerWidth - (getComputedStyle(document.querySelector('#bar')).borderRadius === '0px' ? 8 : 16) && document.documentElement.scrollWidth <= innerWidth)); }
+  for (const width of [1440, 1024, 800]) { await p.setViewportSize({ width, height: 900 }); yes(`${width}px: the bar fits`, await p.evaluate(() => document.querySelector('#bar').lastElementChild.getBoundingClientRect().right <= innerWidth - 16 && document.documentElement.scrollWidth <= innerWidth)); }
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.locator('#sort').selectOption('name'); eq('sort by name', await name(), byName[0].name.replace(/'/g, '’'));
   await p.locator('#sort').selectOption('round'); eq('sort by latest round', await p.locator('#list .round').first().textContent().then(t => t.split(' · ')[0]), island.filter(o => o.round).sort((a, b) => b.roundDate.localeCompare(a.roundDate) || byName.indexOf(a) - byName.indexOf(b))[0].round);
   await p.locator('#sort').selectOption('near'); yes('nearest is the default and stays out of the address', !params(p).includes('sort'));
-  // One design version keeps its cards in a column, which scrolls and has no arrows.
-  if (await p.locator('#next').isVisible()) await p.locator('#next').click(), await p.waitForFunction(() => !/^1–/.test(document.querySelector('#pos').textContent)), yes('card arrows move the strip', true);
+  await p.locator('#next').click(); await p.waitForFunction(() => !/^1–/.test(document.querySelector('#pos').textContent)); yes('card arrows move the strip', true);
   const second = p.locator('#list .row').nth(5); await second.click(); const opened = await p.locator('#detail h2').textContent(); await p.locator('#after').click(); yes('next goes to another organization', await p.locator('#detail h2').textContent() !== opened);
   await p.locator('#before').click(); eq('previous comes back', await p.locator('#detail h2').textContent(), opened); await p.locator('#close').click(); eq('close button', await p.locator('#detail').isHidden(), true);
   const logos = JSON.parse(fs.readFileSync('data/logos.json'));
@@ -102,7 +100,7 @@ const mapClicks = async () => {
   await p.goto(base); await p.waitForFunction(() => document.documentElement.dataset.ready); await settle(p);
   const [gx, gy, gn] = await p.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).sort((a, b) => b.properties.n - a.properties.n)[0], q = window.__map.project(f.geometry.coordinates), r = document.querySelector('#map').getBoundingClientRect(); return [q.x + r.x, q.y + r.y, f.properties.n]; });
   await p.mouse.move(gx, gy); await p.waitForSelector('#tip.on.many'); eq('popup over a group lists everyone in it', await p.locator('#tip .row').count(), gn);
-  const box = await p.locator('#tip').boundingBox(); yes('the popup stays on the screen', box.x >= 0 && box.x + box.width <= 1440 && box.y > 76 && box.y + box.height < (LOOK === 'grid' ? 900 : 745));
+  const box = await p.locator('#tip').boundingBox(); yes('the popup stays on the screen', box.x >= 0 && box.x + box.width <= 1440 && box.y > 76 && box.y + box.height < 745);
   await p.mouse.move(box.x > gx ? box.x + 60 : box.x + box.width - 60, gy, { steps: 6 }); await p.waitForTimeout(500); eq('the popup stays while the mouse is in it', await p.locator('#tip.on').count(), 1);
   const zoom0 = await p.evaluate(() => window.__map.getZoom()); await p.mouse.wheel(0, 900); await p.waitForFunction(() => document.querySelector('#tip').scrollTop > 100); eq('the wheel scrolls the list, not the map', await p.evaluate(() => window.__map.getZoom()), zoom0);
   const pick = p.locator('#tip .row').nth(40), picked = await pick.locator('.name').textContent(); await pick.click(); eq('a name in the popup opens its card', await p.locator('#detail h2').textContent(), picked); eq('and the popup closes', await p.locator('#tip.on').count(), 0);
@@ -146,8 +144,33 @@ const phone = async () => {
     await p.locator('#list .row').nth(2).tap(); await still('#detail', half); await p.locator('#close').tap(); eq(`${w}px: close button`, await p.locator('#detail').isHidden(), true); await p.context().close();
   }
 };
+// Zoomed out, every pin fits and there is map in all four corners. A click on a group reaches single buildings in two or three steps.
+const wide = async () => {
+  const bare = p => p.evaluate(() => { const m = window.__map, w = innerWidth, h = innerHeight; return [[4, 4], [w - 4, 4], [4, h - 240], [w - 4, h - 240], [w / 2, 4]].filter(q => !m.queryRenderedFeatures(q).some(f => /^(wide|base|mid|deep)-/.test(f.layer.id))).length; });
+  const cut = p => p.evaluate(async () => (await window.__map.getSource('orgs').getData()).features.map(f => window.__map.project(f.geometry.coordinates)).filter(q => q.x < 16 || q.x > innerWidth - 16 || q.y < 90 || q.y > innerHeight - 228).length);
+  const still = async p => { await settle(p); await p.waitForFunction(() => window.__map.areTilesLoaded()); await p.waitForTimeout(300); };
+  await Promise.all([[1440, 900], [2560, 1200], [390, 844], [820, 1180]].map(async ([width, height]) => {
+    const n = `${width}x${height}`, p = await open('?area=greater', { viewport: { width, height }, isMobile: width < 500, hasTouch: width < 500 });
+    await p.evaluate(() => window.__map.jumpTo({ zoom: 0, center: [-60, 50] })); await still(p);
+    eq(`${n} zoomed out: every pin fits`, await cut(p), 0); eq(`${n} zoomed out: no bare corner`, await bare(p), 0);
+    await p.evaluate(() => window.__map.jumpTo({ zoom: 10, center: [-60, 50] })); await still(p); eq(`${n} pushed to the edge: no bare corner`, await bare(p), 0);
+    await p.locator('#north').click(); await still(p); await p.evaluate(() => window.__map.jumpTo({ zoom: 0 })); await still(p); eq(`${n} true north: every pin fits`, await cut(p), 0); eq(`${n} true north: no bare corner`, await bare(p), 0);
+    if (width < 500) { await p.setViewportSize({ width: 430, height: 932 }); await still(p); eq('after a resize: every pin fits', await cut(p), 0); }
+    await p.context().close();
+    for (const [q, most] of [['', 2], ['?area=greater', 3]]) {
+      const g = await open(q, { viewport: { width, height } }); let clicks = 0;
+      for (; clicks < 6; clicks++) {
+        await still(g);
+        const at = await g.evaluate(() => { const c = window.__map.queryRenderedFeatures({ layers: ['orgs'] }).filter(f => f.properties.cluster).map(f => [f.properties.n, window.__map.project(f.geometry.coordinates)]).filter(([, q]) => q.x > 20 && q.x < innerWidth - 60 && q.y > 140 && q.y < innerHeight - 250).sort((a, b) => b[0] - a[0])[0]; return c && [c[1].x, c[1].y]; });
+        if (!at) break; const z = await g.evaluate(() => window.__map.getZoom()); await g.mouse.click(...at); await g.waitForFunction(z => window.__map.getZoom() > z, z);
+      }
+      yes(`${n}${q} biggest group to single buildings in ${clicks} clicks`, clicks > 0 && clicks <= most); yes(`${n}${q} and there is something to see`, await g.evaluate(() => window.__map.queryRenderedFeatures({ layers: ['orgs'] }).length) > 4);
+      await g.context().close();
+    }
+  }));
+};
 // `npm test` runs everything. `npm test -- phone edge` runs only those groups.
-const groups = { desktop, themes, map: mapClicks, edge, phone }, only = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const groups = { desktop, themes, map: mapClicks, edge, phone, wide }, only = process.argv.slice(2);
 try { await Promise.all(Object.entries(groups).filter(([n]) => !only.length || only.includes(n)).map(([, run]) => run())); } catch (e) { failed++; console.log('FAIL', e.message, e.stack.split('\n').find(l => l.includes('test.mjs:'))); }
 eq('no console errors, failed requests or outside requests', noise.filter(n => !n.includes('WebGL 2 is not available')), []);
 await b.close(); server.close(); console.log(`${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
