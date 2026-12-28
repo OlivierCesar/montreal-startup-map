@@ -22,7 +22,7 @@ The map is turned to "Montréal north", the way people in the city read it. The 
 
 ## Trial looks
 
-Three other designs of the same map, on this branch only: `?look=density`, `?look=mosaic` and `?look=stack`. A switch at the bottom moves between them. Without `look`, the site is unchanged. They are light only. `src/looks.js` holds their colours, and `taste/map-layers/index.html` shows the style they follow. With `npm run preview` running, `node scripts/looks-test.mjs` checks them.
+Three other designs of the same map, on this branch only: `?look=density`, `?look=mosaic` and `?look=stack`. A switch at the bottom moves between them. `?look=room` keeps the layout and every element of the site and changes only colours, type and surfaces, in light and dark. Without `look`, the site is unchanged. The first three are light only. `src/looks.js` holds their colours, and `taste/map-layers/index.html` shows the style they follow. With `npm run preview` running, `node scripts/looks-test.mjs` checks the first three. `LOOK=room npm test` runs the main tests on the fourth.
 
 ## Run it on your computer
 

@@ -1,6 +1,6 @@
 import { cellLayers } from './cells.js';
 import hoods from './hoods.json';
-import { FAR, LOOK } from './looks.js';
+import { FAR, LOOK, ROOM } from './looks.js';
 import { MAINLAND } from './veil.js';
 // The basemap: vector tiles that ship with the site (OpenStreetMap data, cut from the Protomaps build).
 // Four sets of tiles overlap: a light one far around the region, zoom 8-12 for the region, 13 for the inner region, 14 for the centre.
@@ -45,6 +45,10 @@ export function basemap(c, font, places) {
         { id: `${s.id}-veil-${v}`, source: `veil-${v}`, type: 'fill', ...z, paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0, 'fill-opacity-transition': quick } },
         { id: `${s.id}-seam-${v}`, source: `veil-${v}`, type: 'line', ...z, paint: { 'line-color': ['get', 'e'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, .5, 14, 1], 'line-opacity': 0, 'line-opacity-transition': quick } });
       layers.push({ id: `${s.id}-mainland`, source: 'mainland', type: 'fill', ...z, paint: { 'fill-color': FAR, 'fill-opacity': 1, 'fill-opacity-transition': { duration: 600, delay: 0 } } });
+    }
+    if (ROOM) {
+      if (s.id === 'wide') sources.mainland = { type: 'geojson', data: MAINLAND };
+      layers.push({ id: `${s.id}-mainland`, source: 'mainland', type: 'fill', minzoom: s.min <= 8 ? 0 : s.min, paint: { 'fill-color': c.far, 'fill-opacity': 1, 'fill-opacity-transition': { duration: 600, delay: 0 } } });
     }
     add('water', 'water', 'fill', ['all', area, ['!=', ['get', 'kind'], 'swimming_pool']], { 'fill-color': c.water });
     add('waves', 'water', 'fill', ['all', area, ['!=', ['get', 'kind'], 'swimming_pool']], { 'fill-pattern': 'waves' + c.wave });

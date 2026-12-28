@@ -1,10 +1,11 @@
-import { INK, LOOK } from './looks.js';
+import { INK, SKINNED } from './looks.js';
 import { TYPES, byId, logoUrl, orgs, typeOf } from './data.js';
 // The markers: a round window with a logo in a ring of its type colour for one organization (initials when there is no logo), and a printed
 // plate for several: three of their logos, the count, and a bar split by type. Drawn on a canvas and handed to the map as images.
-const FONT = LOOK ? 'Inter Tight Variable' : 'Geist Variable', SERIF = LOOK ? FONT : 'Plate Serif', NIGHT = LOOK ? INK : '#141413', BLUE = LOOK ? '#3140FB' : '#3A6BD0';
+const FONT = SKINNED ? 'Inter Tight Variable' : 'Geist Variable', SERIF = SKINNED ? FONT : 'Plate Serif', NIGHT = SKINNED ? INK : '#141413', BLUE = SKINNED ? '#3140FB' : '#3A6BD0';
 const PAPER = { light: { card: '#FAF9F5', line: '#87867F', soft: '#CCCBC8', ink: '#141413', cell: '#F0EEE6' }, dark: { card: '#262624', line: '#87867F', soft: '#4A4945', ink: '#FAF9F5', cell: '#fff' } };
-if (LOOK) PAPER.light = { card: '#fff', line: '#C3C6CF', soft: '#E6E8EC', ink: INK, cell: '#F3F4F7' };
+if (SKINNED) PAPER.dark = { card: '#1C1D22', line: '#5A5E6B', soft: '#383B44', ink: '#fff', cell: '#fff' };
+if (SKINNED) PAPER.light = { card: '#fff', line: '#C3C6CF', soft: '#E6E8EC', ink: INK, cell: '#F3F4F7' };
 export const sizeOf = n => n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62;
 export const tileId = (theme, focus = '') => ['case', ['==', ['get', 'n'], 1],
   ['concat', `${theme}|${focus}|`, ['get', 'type'], '|', ['get', 'mono'], '|', ['get', 'id']],

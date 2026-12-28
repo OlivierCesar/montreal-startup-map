@@ -7,14 +7,14 @@ import { fog, hold, home, lnglat } from './home.js';
 import { groups, LAST } from './groups.js';
 import { MAPS } from './theme.js';
 import { orgs, TYPES, typeOf } from './data.js';
-import { LOOK } from './looks.js';
+import { LOOK, ROOM, SKINNED } from './looks.js';
 import { density, fc, mosaic, SHORE } from './veil.js';
 import { createStack } from './stack.js';
 
 // Locals call the direction of boulevard Saint-Laurent "north". It is really about 56 degrees west of north.
 export const CITY_NORTH = -56;
 const ISLAND = [[-73.655, 45.470], [-73.535, 45.555]], PINNED = orgs.filter(o => o.place).map(o => [o.lng, o.lat]);
-const FONT = LOOK ? 'Inter Tight Variable' : 'Geist Variable', PLACES = LOOK ? FONT : 'Plate Serif';
+const FONT = SKINNED ? 'Inter Tight Variable' : 'Geist Variable', PLACES = SKINNED ? FONT : 'Plate Serif';
 // The trial looks show plain dots until you are this close, then the logos. The mosaic has no pins at all before that: its patches are the pins.
 const CLOSE = 12.6, icon = (t, f) => LOOK && !f ? ['step', ['zoom'], tileId('s'), CLOSE, tileId(t)] : tileId(t, f);
 // An organization that stands alone gets a smaller pin as you zoom out, so it does not outweigh the ones inside a group.
@@ -212,6 +212,7 @@ export async function createMap(el, { onOrg, onPlace, onType, free, onMove, desc
         return f;
       }) });
       if (LOOK) { given = { all, on: new Set(on), area }; types = given.on; veil(); stack?.draw(all, given.on, area === 'greater'); return; }
+      if (ROOM) for (const s of ['wide', 'base', 'mid', 'deep']) map.setPaintProperty(`${s}-mainland`, 'fill-opacity', area === 'greater' ? 0 : 1);
       map.getSource('cells').setData(cells(all));
       types = new Set(on); showCells(map, lit, MAPS[look].cells);
     },
@@ -223,7 +224,7 @@ export async function createMap(el, { onOrg, onPlace, onType, free, onMove, desc
     bloom() { if (!LOOK && !still.matches) showCells(map, lit, MAPS[look].cells, 90); },
     setTheme(t) {
       look = t;
-      for (const l of [...basemap(MAPS[t], FONT, PLACES).layers, ...own(t)]) if (!/^cell-|-(veil|seam)-|-mainland$/.test(l.id)) for (const [k, v] of Object.entries(l.paint || {})) map.setPaintProperty(l.id, k, v);
+      for (const l of [...basemap(MAPS[t], FONT, PLACES).layers, ...own(t)]) if (!/^cell-|-(veil|seam)-/.test(l.id)) for (const [k, v] of Object.entries(l.paint || {})) if (!(l.id.endsWith('-mainland') && k !== 'fill-color')) map.setPaintProperty(l.id, k, v);
       map.setLayoutProperty('orgs', 'icon-image', icon(t)); map.setLayoutProperty('focus', 'icon-image', tileId(t, 'f'));
       if (!LOOK) showCells(map, lit, MAPS[t].cells);
     },

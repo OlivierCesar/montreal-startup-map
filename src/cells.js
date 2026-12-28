@@ -1,4 +1,5 @@
 import { TYPES } from './data.js';
+import { RAMPS, ROOM } from './looks.js';
 // The colour under the pins: a fine grid of printed dots, one layer per type, stronger where
 // organizations of that type sit close together. The grid follows Montréal's street grid.
 // Two grids, in metres: small ones for the island view, large ones for the whole region.
@@ -38,13 +39,13 @@ export function cells(list) {
 }
 const fade = (z, v) => ['interpolate', ['linear'], ['zoom'], ...(z ? [GRIDS[0].from, v, GRIDS[0].full, 0] : [GRIDS[0].from, 0, GRIDS[0].full, v, 11.4, v, 12.9, 0])];
 const each = f => GRIDS.flatMap((_, z) => TYPES.flatMap((t, i) => LEVELS.map((v, l) => f(`${z}-${i}-${l}`, z, t, i, v))));
-export const cellLayers = () => each((k, z, t) => ({
+export const cellLayers = () => each((k, z, t, i, v) => ({
   id: 'cell-' + k, type: 'fill', source: 'cells', filter: ['==', ['get', 'k'], k], ...(z ? { maxzoom: GRIDS[0].full } : { minzoom: GRIDS[0].from, maxzoom: 13 }),
-  paint: { 'fill-color': t.color, 'fill-opacity': fade(z, 0), 'fill-opacity-transition': { duration: 420, delay: 0 } },
+  paint: { 'fill-color': ROOM ? RAMPS[t.id][LEVELS.indexOf(v)] : t.color, 'fill-opacity': fade(z, 0), 'fill-opacity-transition': { duration: 420, delay: 0 } },
 }));
 export function showCells(map, on, strength, stagger = 0) {
   each((k, z, t, i, v) => {
     if (stagger) map.setPaintProperty('cell-' + k, 'fill-opacity-transition', { duration: 700, delay: i * stagger });
-    map.setPaintProperty('cell-' + k, 'fill-opacity', fade(z, on(t.id) ? v * strength : 0));
+    map.setPaintProperty('cell-' + k, 'fill-opacity', fade(z, on(t.id) ? (ROOM ? .9 : v) * strength : 0));
   });
 }
