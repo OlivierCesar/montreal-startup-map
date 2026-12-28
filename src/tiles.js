@@ -1,8 +1,10 @@
+import { INK, LOOK } from './looks.js';
 import { TYPES, byId, logoUrl, orgs, typeOf } from './data.js';
 // The markers: a round window with a logo in a ring of its type colour for one organization (initials when there is no logo), and a printed
 // plate for several: three of their logos, the count, and a bar split by type. Drawn on a canvas and handed to the map as images.
-const FONT = 'Geist Variable', SERIF = 'Plate Serif', NIGHT = '#141413', BLUE = '#3A6BD0';
+const FONT = LOOK ? 'Inter Tight Variable' : 'Geist Variable', SERIF = LOOK ? FONT : 'Plate Serif', NIGHT = LOOK ? INK : '#141413', BLUE = LOOK ? '#3140FB' : '#3A6BD0';
 const PAPER = { light: { card: '#FAF9F5', line: '#87867F', soft: '#CCCBC8', ink: '#141413', cell: '#F0EEE6' }, dark: { card: '#262624', line: '#87867F', soft: '#4A4945', ink: '#FAF9F5', cell: '#fff' } };
+if (LOOK) PAPER.light = { card: '#fff', line: '#C3C6CF', soft: '#E6E8EC', ink: INK, cell: '#F3F4F7' };
 export const sizeOf = n => n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62;
 export const tileId = (theme, focus = '') => ['case', ['==', ['get', 'n'], 1],
   ['concat', `${theme}|${focus}|`, ['get', 'type'], '|', ['get', 'mono'], '|', ['get', 'id']],
@@ -21,13 +23,24 @@ export function drawPill(ratio) {
 const pictures = new Map();
 const onTile = id => { const [, , type, , rest = ''] = id.split('|'); return type === 'n' ? (rest.match(/\d{3}/g) || []).map(i => orgs[+i]) : [byId.get(rest)].filter(o => o && o.logo !== null); };
 export function logosOf(id) {
+  if (id[0] === 's') return null;
   const all = onTile(id); if (!all.length) return null;
   return Promise.all(all.map(({ id }) => {
     if (!pictures.has(id)) { const i = new Image(); i.src = logoUrl(id); pictures.set(id, i.decode().then(() => i, () => null)); }
     return pictures.get(id);
   }));
 }
+// From afar the trial looks keep the layer in view: a dot for one organization, a small count for a group.
+export const dotSize = n => n === 1 ? 17 : n < 10 ? 24 : n < 60 ? 29 : 36;
+function drawDot(id, ratio) {
+  const [, , type, value] = id.split('|'), one = type !== 'n', n = one ? 1 : value.split(',').reduce((a, b) => a + +b, 0), s = dotSize(n), e = document.createElement('canvas'); e.width = e.height = (s + 12) * ratio;
+  const x = e.getContext('2d'); x.scale(ratio, ratio); x.translate(s / 2 + 6, s / 2 + 6); x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.shadowColor = 'rgb(18 19 20 / .28)'; x.shadowBlur = 5 * ratio; x.shadowOffsetY = ratio; x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, s / 2, 0, 7); x.fill(); x.shadowColor = 'transparent';
+  if (one) { x.fillStyle = typeOf[type].color; x.beginPath(); x.arc(0, 0, s / 2 - 3, 0, 7); x.fill(); } else { x.fillStyle = INK; x.font = `600 ${n > 99 ? 14 : s * .46}px "${FONT}"`; x.fillText(n, 0, .8); }
+  return x.getImageData(0, 0, e.width, e.height);
+}
 export function drawTile(id, ratio, logos) {
+  if (id[0] === 's') return drawDot(id, ratio);
   const [theme, focus, type, value, org] = id.split('|'), c = PAPER[theme], single = type !== 'n', members = single ? [] : onTile(id);
   const counts = single ? [] : value.split(',').map(Number), n = single ? 1 : counts.reduce((a, b) => a + b, 0);
   const s = sizeOf(n) * (focus ? single ? 1.22 : 1.1 : 1), box = Math.ceil(s + 26), e = document.createElement('canvas');

@@ -5,10 +5,10 @@ export const FIRST = 6, LAST = 18;
 const AIR = 70, STREET = 15, GAP = 3;
 // `places` are { at: [lng, lat], n, ... }; `width(n, zoom)` is how wide a tile for n organizations is drawn.
 // Every tile comes back with the levels it exists on (`from` to `to`) and the places inside it.
-export function groups(places, width) {
+export function groups(places, width, air = AIR) {
   const done = []; let live = places.map(p => ({ xy: world(p.at), n: p.n, places: [p], to: LAST }));
   for (let z = LAST; z >= FIRST; z--) {
-    const scale = 2 ** z, room = (a, b) => Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1]) * scale - Math.max(z < STREET ? AIR : 0, (width(a.n, z) + width(b.n, z)) / 2 + GAP);
+    const scale = 2 ** z, room = (a, b) => Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1]) * scale - Math.max(z < STREET ? air : 0, (width(a.n, z) + width(b.n, z)) / 2 + GAP);
     // The pairs that are too close, tightest first. After a join, only the new tile is measured again.
     let close = []; const measure = (t, others) => { for (const o of others) { const r = room(t, o); if (r < 0) close.push([r, t, o]); } };
     live.forEach((t, i) => measure(t, live.slice(0, i)));

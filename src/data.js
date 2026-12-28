@@ -1,4 +1,5 @@
 import raw from '../data/orgs.json';
+import { LOOK, RAMPS } from './looks.js';
 // Which organizations have a logo, and how it sits on its tile. Filled at build time from data/logos.json.
 const LOGOS = __LOGOS__;
 export const logoUrl = id => new URL(`logos/${id}.webp`, document.baseURI).href;
@@ -12,6 +13,7 @@ export const TYPES = [
   { id: 'lab', short: 'Lab or school', many: 'Labs and schools', label: 'Labs & schools', one: 'University or research lab', color: '#6E4F93', ink: '#fff' },
   { id: 'support', short: 'Support group', many: 'Support groups', label: 'Support', one: 'Support organization', color: '#A8456B', ink: '#fff' },
 ];
+if (LOOK) for (const t of TYPES) { t.color = RAMPS[t.id][1]; if (['vc', 'accelerator', 'company'].includes(t.id)) t.ink = '#121314'; }
 export const typeOf = Object.fromEntries(TYPES.map((t, i) => [t.id, { ...t, i }]));
 export const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
 // Two letters that stand in for a logo: the first letters of two words, or the first two of one.

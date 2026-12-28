@@ -1,6 +1,8 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import './look.css';
+import './skin.css';
+import { LOOK, LOOKS, RAMPS } from './looks.js';
 import { orgs, byId, TYPES, typeOf, REPO, month, search, logoUrl } from './data.js';
 import { CITY_NORTH, createMap } from './map.js';
 import { fold, GROUPS, pieces, suggest } from './suggest.js';
@@ -32,7 +34,7 @@ function read() {
   if (o && o.zone === 'greater') state.area = 'greater';
 }
 function write(push) {
-  const p = [];
+  const p = LOOK ? ['look=' + LOOK] : [];
   if (state.area === 'greater') p.push('area=greater');
   if (state.types.size) p.push('type=' + TYPES.filter(t => state.types.has(t.id)).map(t => t.id).join(','));
   if (state.q) p.push('q=' + encodeURIComponent(state.q));
@@ -114,7 +116,7 @@ function update({ push = false, camera = false } = {}) {
     beyond ? make('button', { type: 'button', className: 'link', textContent: 'Show Greater Montréal', onclick: () => { state.area = 'greater'; state.view = null; update({ camera: true }); } }) : '');
   document.body.classList.toggle('list', state.list); dressFold();
   $('view').lastElementChild.textContent = state.list ? 'Back to map' : phone.matches ? 'List' : 'List view';
-  map?.setOrgs(shown, here, state.types);
+  map?.setOrgs(shown, here, state.types, state.area); if (LOOK) headline(here);
   detail(); write(push); dressCenter();
   if (camera) map?.showArea(state.area);
 }
@@ -127,7 +129,7 @@ function setList(on) { if (state.list === on) return; state.list = on; update();
 
 /* The bottom bar folds down to its first line. The choice is remembered. */
 const BAR = 56, LOW = 72;
-let folded = false; try { folded = localStorage.getItem('fold') === '1'; } catch { /* private mode */ }
+let folded = !!LOOK; try { folded = (localStorage.getItem('fold') ?? (LOOK ? '1' : '0')) === '1'; } catch { /* private mode */ }
 const rest = () => folded ? 'low' : 'peek';
 function dressFold() {
   // It opens by itself when it has to say that nothing matches.
@@ -360,14 +362,42 @@ function fit() {
 // The room the bars take. `open` is for the views that must not depend on an open card.
 const pad = (open = current) => {
   const small = document.body.classList.contains('fold'), dock = small ? (phone.matches ? LOW : BAR) : phone.matches ? 228 : innerHeight < 620 ? 184 : 224;
-  return phone.matches ? { top: 124, left: 20, right: 20, bottom: open ? innerHeight * .54 + 16 : dock + 18, dock } : { top: 150, bottom: dock + (small || innerHeight >= 620 ? 38 : 26), left: 40, right: open ? 456 : 72, dock };
+  return phone.matches ? { top: LOOK ? 210 : 124, left: 20, right: 20, bottom: open ? innerHeight * .54 + 16 : dock + 18, dock } : { top: LOOK ? 218 : 150, bottom: dock + (small || innerHeight >= 620 ? 38 : 26), left: 40, right: open ? 456 : 72, dock };
 };
+
+/* The trial looks: a title over the map that names the layer, a switch between the looks, and in Density a button that plays the layers one by one. */
+const afar = () => document.body.classList.toggle('near', !!map && !map.afar() && !document.body.classList.contains('stacked'));
+const HELP = { density: ['Every organization', 'Darker where more of them sit close together'], mosaic: ['Every address owns a patch', 'Each patch is the land closest to one address'], stack: ['One city, seven layers', 'Drag to turn, click a sheet to lay it on the map'] };
+let titleKey = '', playTimer = 0, playing = false;
+function setTitle(text, small, at) {
+  const box = $('title'), key = text + small; if (key === titleKey) return; titleKey = key;
+  const next = make('div', {}, make('h2', { textContent: text }), make('p', { textContent: small })); next.style.setProperty('--c', RAMPS[at || 'all'][2]);
+  for (const old of box.querySelectorAll('div:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 260); } box.prepend(next);
+}
+function headline(here) {
+  if (playing) return; const on = TYPES.filter(t => state.types.has(t.id)), n = shown.length, where = state.area === 'greater' ? 'Greater Montréal' : 'Montréal';
+  on.length ? setTitle(on.map(t => t.label).join(' + '), `${n} in ${where}`, on.length === 1 && on[0].id) : setTitle(...HELP[LOOK]);
+  const s = map?.stack; if (s) { const down = on.length === 1 || state.org || state.place; down ? s.lay(on.length === 1 && !state.org ? on[0].id : null) : s.lift(); document.body.classList.toggle('stacked', !down); }
+  if (map) { if (LOOK === 'mosaic' && !on.length && state.area === 'greater') setTitle(HELP.mosaic[0], 'Each patch is the land closest to one address, up to 9 km'); afar(); }
+}
+function stop() { if (!playing) return; clearTimeout(playTimer); playing = false; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = 'Play the layers'; map.play(null); update(); }
+function play() {
+  if (state.org || state.place) close(); playing = true; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = 'Stop'; let i = 0;
+  const next = () => { if (i >= TYPES.length) return stop(); const t = TYPES[i++]; map.play(t.id); setTitle(t.label, `${orgs.filter(o => o.type === t.id && inArea(o)).length} in ${state.area === 'greater' ? 'Greater Montréal' : 'Montréal'}`, t.id); playTimer = setTimeout(next, 1500); }; next();
+}
+if (LOOK) {
+  const box = make('div', { id: 'title' }); $('stage').after(box); $('theme').hidden = true;
+  if (LOOK === 'density') { box.append(make('button', { type: 'button', id: 'play', textContent: 'Play the layers', onclick: () => playing ? stop() : play() })); $('play').setAttribute('aria-pressed', 'false'); $('top').addEventListener('pointerdown', stop, true); $('dock').addEventListener('pointerdown', stop, true); }
+  const nav = make('nav', { id: 'looks', ariaLabel: 'Look' }, ...Object.entries(LOOKS).map(([id, name]) => { const a = make('a', { href: '?look=' + id, textContent: name }); if (id === LOOK) a.setAttribute('aria-current', 'page'); return a; })); $('stage').after(nav);
+}
+// The room for the stack: under the title, above the bar.
+const free = () => ({ left: phone.matches ? 12 : 60, right: innerWidth - (phone.matches ? 8 : 90), top: phone.matches ? 230 : 236, bottom: innerHeight - pad(false).dock - (phone.matches ? 70 : 58) });
 
 /* Start: the cards first, then the map. */
 let ready = false;
 read(); fit(); update(); fit(); ready = true;
 addEventListener('resize', fit); phone.addEventListener('change', () => { fit(); update(); }); document.fonts.ready.then(fit);
-createMap($('map'), { onOrg: id => openOrg(id), onPlace: openPlace, describe, view: state.view, area: state.area, pad, theme: theme(),
+createMap($('map'), { free, onType: id => pick(() => { state.types = new Set([id]); }), onOrg: id => openOrg(id), onPlace: openPlace, describe, view: state.view, area: state.area, pad, theme: theme(),
   onMove: byHand => { dressCenter(); if (byHand) { state.view = map.view(); write(); } if (map && !current && !state.list) centre = map.middle(); if (state.sort === 'near' && !current && !state.list) { shown = order(shown); place(); $('list').scrollTo(0, 0); } } }).then(m => {
   map = m; if (!current) centre = map.middle(); update();
   if (state.org) { const o = byId.get(state.org); map.focus(o); toCard(o.id); if (!state.view) map.showOrg(o); }
@@ -377,7 +407,7 @@ createMap($('map'), { onOrg: id => openOrg(id), onPlace: openPlace, describe, vi
   const turn = () => { const b = g.getBearing(), isTrue = Math.abs(b) < 1; $('north').querySelector('svg').style.transform = `rotate(${-b}deg)`; $('north').setAttribute('aria-pressed', isTrue); const l = isTrue ? 'Turn the map to Montréal north' : 'Turn the map to true north'; $('north').setAttribute('aria-label', l); $('north').title = l; };
   $('north').onclick = () => { map.go({ bearing: Math.abs(g.getBearing()) < 1 ? CITY_NORTH : 0 }, 800); state.view = null; };
   $('center').onclick = () => { if ($('center').getAttribute('aria-disabled') === 'true') return; state.view = null; write(); map.recenter(state.area); };
-  g.on('rotate', turn); turn();
+  g.on('rotate', turn); turn(); if (LOOK) g.on('zoom', afar);
   g.once('idle', () => { document.documentElement.dataset.ready = '1'; });
   window.__map = g;
 }).catch(err => { console.warn(err); $('fallback').hidden = false; $('tools').hidden = true; setList(true); if (phone.matches) dockSheet.to('full'); $('view').hidden = true; });

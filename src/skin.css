@@ -1,0 +1,48 @@
+/* The trial looks. White room, one flat grey landmass, colour only in the data. Type is one grotesque at 600 with tight tracking;
+   the serif stays for the name of the site alone. Values from taste/map-layers. */
+@import '@fontsource-variable/inter-tight/wght.css';
+:root[data-look] {
+  --ink: #121314; --soft: #40434D; --quiet: #6A6E7B; --line: #E1E4E9; --wash: #F0F2F5; --card: #FFFFFF; --ground: #F9FBFB; --accent: #121314; --on: #121314; --on-ink: #FFFFFF;
+  --blue: #3140FB; --peach: #E4EBFF; --foot: #F9FBFB; --serif: "Inter Tight Variable", "Helvetica Neue", Arial, sans-serif; --mono: var(--serif); --lift: 0 0 0 1px var(--line);
+  body, .maplibregl-ctrl-attrib { font-family: var(--serif) !important; }
+  h1 { font-family: "Source Serif 4 Variable", Georgia, serif; }
+  .row .meta, dt, h3, .who p, .round, #tip .hint, #tip.many .dot, #pos, #hints p, .hint-row .side, #dock #count small { font: 500 12.5px/1.4 var(--serif); letter-spacing: 0; text-transform: none; }
+  .row .name, #tip b { font-weight: 600; letter-spacing: -.015em; font-size: 16.5px; } .hint-row .name, #tip .row .name { font-size: 14px; letter-spacing: 0; }
+  h2 { font-weight: 600; letter-spacing: -.035em; } .lead { font: 400 17px/1.5 var(--serif); }
+  .visit:hover { background: #2431D8; }
+  .chip[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .org { border-radius: 14px; } .org .row::after { border-radius: 14px; } #detail { border-radius: 16px; }
+  /* The bar at the bottom is part of the white room */
+  @media (min-width: 760px) {
+    body:not(.list) #dock { box-shadow: 0 -1px 0 var(--line); }
+    body:not(.list) #status, body:not(.list) #dock:not(.x) #count { color: var(--ink); } body:not(.list) #dock:not(.x) #count { font-weight: 600; font-size: 17px; } body:not(.list) #count small, body:not(.list) #pos { color: var(--quiet); }
+    body:not(.list) :is(#view, #clear, #pages), #fold { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); background: #fff; }
+    body:not(.list) .org { box-shadow: 0 0 0 1px var(--line); } body:not(.list) .org.sel { box-shadow: 0 0 0 1.5px var(--ink); background: #fff; }
+    body:not(.list) :is(#status, #list) :focus-visible { outline-color: var(--ink); }
+  }
+  @media (hover: hover) and (pointer: fine) { body:not(.list) .org:not(.sel):hover { background: #fff; box-shadow: 0 0 0 1.5px var(--ink); } body:not(.list) :is(#view, #clear, #fold):hover, body:not(.list) #pages .icon:not(:disabled):hover { background: var(--wash); } .chip[aria-pressed=true]:hover { background: #2A2C30; } }
+
+  /* The name of the layer */
+  #title { position: fixed; z-index: 2; left: 0; right: 0; top: 146px; display: grid; justify-items: center; pointer-events: none; text-align: center; transition: right .3s var(--out); }
+  #title > div { grid-area: 1 / 1; animation: name .22s ease-out; } #title h2 { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -.04em; white-space: nowrap; text-wrap: nowrap; }
+  #title p { margin-top: 4px; font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: var(--quiet); } #title .out { opacity: 0; transition: opacity .18s; }
+  #play { pointer-events: auto; margin-top: 10px; height: 34px; padding: 0 14px; border-radius: 8px; background: #fff; box-shadow: var(--lift); font-weight: 600; font-size: 13.5px; transition: transform .14s var(--out), background .15s; } #play:active { transform: scale(.97); } #play[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .list :is(#title, #looks, #stack) { display: none; } #title { transition: opacity .2s, visibility 0s; } .near #title, .open #title { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; } 
+
+  /* Switch between the looks */
+  #looks { position: fixed; z-index: 3; left: 50%; bottom: 70px; transform: translateX(-50%); display: flex; padding: 3px; border-radius: 10px; background: #fff; box-shadow: var(--lift); transition: bottom .42s var(--drawer); }
+  #looks a { height: 32px; display: grid; place-items: center; padding: 0 14px; border-radius: 7px; font-size: 13.5px; font-weight: 600; text-decoration: none; color: var(--quiet); } #looks a[aria-current] { background: var(--wash); color: var(--ink); }
+  body:not(.fold) #looks { bottom: 236px; } body.stacked #tools { opacity: 0; pointer-events: none; visibility: hidden; }
+
+  /* The stack lies over the map until a sheet is picked */
+  #stack { position: absolute; inset: 0; z-index: 1; transition: opacity .26s ease-out, visibility 0s; } #stack.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s ease-out, visibility 0s .26s; }
+  #stack canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  #sheets button { position: absolute; left: 0; top: 0; height: 32px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 15px; letter-spacing: -.01em; border-radius: 6px; padding: 0 6px; } #sheets b { font-weight: 600; } #sheets span { color: var(--quiet); font-variant-numeric: tabular-nums; font-weight: 500; } #sheets .hot b { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  @media (max-width: 759px) {
+    #title { top: 122px; padding: 0 16px; } #title h2 { font-size: 26px; line-height: 31px; } #tools { top: 214px; } #title p { font-size: 14px; } #looks { bottom: 112px; } body:not(.fold) #looks { bottom: 268px; } .open #looks { display: none; }
+    #sheets button { font-size: 13px; gap: 5px; padding: 0 4px; }
+  }
+  @media (max-height: 700px) { #title p { display: none; } }
+}
+@keyframes name { from { opacity: 0; } }

@@ -20,6 +20,10 @@ A map of 411 startups, big tech companies, accelerators, investors, shared space
 
 The map is turned to "Montréal north", the way people in the city read it. The compass button switches to true north. The button under it brings you back to the starting view of the area you chose.
 
+## Trial looks
+
+Three other designs of the same map, on this branch only: `?look=density`, `?look=mosaic` and `?look=stack`. A switch at the bottom moves between them. Without `look`, the site is unchanged. They are light only. `src/looks.js` holds their colours, and `taste/map-layers/index.html` shows the style they follow. With `npm run preview` running, `node scripts/looks-test.mjs` checks them.
+
 ## Run it on your computer
 
 1. Install [Node.js](https://nodejs.org) (version 22 or newer).

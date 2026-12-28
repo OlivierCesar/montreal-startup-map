@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · map layers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Newsreader:opsz,wght@6..72,400&display=block">
+<style>
+  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; }
+  :root {
+    --taste-ground: #f9fbfb;
+    --taste-ink: #121314;
+    --taste-ink-soft: #585d6b;
+    --taste-land: #d7d8de;
+    --taste-line: #e1e4e9;
+    --taste-low: #6cc6f8;
+    --taste-mid: #328cfe;
+    --taste-high: #3140fb;
+    --taste-sans: "Inter Tight", "Helvetica Neue", sans-serif;
+    --taste-serif: "Newsreader", Georgia, serif;
+    --taste-ease: cubic-bezier(.76, 0, .24, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+<script>
+  // Shared drawing: one invented island, its square cells, and clear sheets. Every picture on this canvas comes from here.
+  const RAMPS = { blue: ['#6cc6f8', '#328cfe', '#3140fb'], orange: ['#fbb588', '#fca148', '#f83734'], green: ['#a8efca', '#5ae39f', '#33c15e'], violet: ['#cbb2fc', '#a162f9', '#6423e0'], pink: ['#fdb8e4', '#f364c0', '#d3178f'], yellow: ['#fee49a', '#fed77c', '#f0a90f'], teal: ['#8adfd6', '#2aa89b', '#0b8478'] }
+  const noise = (i, j, k) => { const n = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return n - Math.floor(n) }
+  const smooth = (x, y, k) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = t => t * t * (3 - 2 * t), m = (a, b, t) => a + (b - a) * t; return m(m(noise(i, j, k), noise(i + 1, j, k), s(u)), m(noise(i, j + 1, k), noise(i + 1, j + 1, k), s(u)), s(v)) }
+  function island() { const p = new Path2D(); for (let i = 0; i <= 260; i++) { const a = i / 260 * Math.PI * 2, r = .74 + .2 * smooth(Math.cos(a) * 2 + 5, Math.sin(a) * 2 + 5, 3) + .1 * smooth(Math.cos(a) * 7 + 9, Math.sin(a) * 7 + 9, 5) + .03 * noise(i, 1, 2); p[i ? 'lineTo' : 'moveTo'](.5 + Math.cos(a) * r * .5, .5 + Math.sin(a) * r * .46) } p.closePath(); return p }
+  const LAND = island()
+  // Draws a layer into a w x h box: grey land, then three steps of one colour. `kind`: cells or lines.
+  function layer(x, w, h, ramp, seed, kind = 'cells', land = '#d7d8de') {
+    x.save(); x.scale(w, h); if (land) { x.fillStyle = land; x.fill(LAND) } x.clip(LAND)
+    if (kind === 'lines') { for (let i = 0; i < 26; i++) { x.strokeStyle = ramp[i % 3 ? 1 : 2]; x.lineWidth = i % 3 ? .004 : .006; let a = noise(i, 1, seed), b = noise(i, 2, seed); const ta = .5 + (noise(i, 5, seed) - .5) * .3, tb = .62 + (noise(i, 6, seed) - .5) * .2; x.beginPath(); x.moveTo(a, b); for (let k = 1; k <= 7; k++) x.lineTo(a + (ta - a) * k / 7 + (noise(i, k, seed) - .5) * .05, b + (tb - b) * k / 7 + (noise(k, i, seed) - .5) * .05); x.stroke() } }
+    else { const n = 64, m = Math.round(n * h / w); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = smooth(i / 11, j / 11, seed) * .75 + noise(i, j, seed) * .22 + (i / n) * .12; if (v < .42) continue; const l = v < .6 ? 0 : v < .74 ? 1 : 2; x.fillStyle = ramp[l]; x.fillRect(i / n, j / m, 1 / n + .0004, 1 / m + .0004); x.strokeStyle = ramp[2]; x.globalAlpha = .28; x.lineWidth = .0008; x.strokeRect(i / n, j / m, 1 / n, 1 / m); x.globalAlpha = 1 } }
+    x.restore()
+  }
+  function fitCanvas(c, draw) { const go = () => { const w = c.clientWidth, h = c.clientHeight, r = 2; if (!w) return; c.width = w * r; c.height = h * r; const x = c.getContext('2d'); x.scale(r, r); draw(x, w, h) }; go(); const o = new ResizeObserver(go); o.observe(c); return () => o.disconnect() }
+  function sheet(ramp, seed, kind) { const c = document.createElement('canvas'); c.width = 520; c.height = 320; const x = c.getContext('2d'); x.globalAlpha = .3; x.fillStyle = ramp[0]; x.fillRect(0, 0, 520, 320); x.globalAlpha = 1; x.save(); x.translate(40, 20); layer(x, 440, 280, ramp, seed, kind, null); x.restore(); x.globalAlpha = .7; x.strokeStyle = ramp[1]; x.lineWidth = 3; x.strokeRect(1.5, 1.5, 517, 317); return c }
+  // No perspective: a sheet is a sheared rectangle.
+  function place(x, pic, cx, cy, a, w, pitch) { const h = w * pic.height / pic.width, u = [Math.cos(a) * w, Math.sin(a) * w * pitch], v = [-Math.sin(a) * h, Math.cos(a) * h * pitch]; x.save(); x.transform(u[0] / pic.width, u[1] / pic.width, v[0] / pic.height, v[1] / pic.height, cx - (u[0] + v[0]) / 2, cy - (u[1] + v[1]) / 2); x.drawImage(pic, 0, 0); x.restore() }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const go = t => t < .5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2
+  // A loop with a Pause button. `draw(seconds)` is called on every frame; with reduced motion once, at `end`.
+  function loop(btn, draw, end) { if (calm.matches) { draw(end); btn.hidden = true; return () => {} } let t = 0, last = performance.now(), on = true, id; const f = n => { if (on) t += Math.max(0, Math.min(60, n - last)) / 1000; last = n; draw(t); id = requestAnimationFrame(f) }; id = requestAnimationFrame(f); btn.addEventListener('click', () => { on = !on; btn.textContent = on ? 'Pause' : 'Play' }); return () => cancelAnimationFrame(id) }
+</script>
+</head>
+<body>
+<!--
+TASTE · map layers
+Source:   Launch video of a map-data product, x.com/Dhruv_Syam/status/2135720754952192256 · 1920x1080, 26 s · captured 2026-12-28
+          source.png is the reference: not committed, remove it before sharing
+Feels:    a white gallery room for data: one flat grey landmass, then colour at full volume, one layer at a time
+Rules:    - Ground #f9fbfb, land #d7d8de, water is the ground itself; about 70% of the frame stays empty
+          - A layer is 3 hard steps of 1 hue (#6cc6f8, #328cfe, #3140fb), never a gradient; no data = grey land
+          - Title 600 at 66/72, tracking -0.04em, centred, 1 to 4 words, sentence case; no legend, no labels
+          - Cells carry a hairline of the deepest step at 28%; land has 0 outline and 0 shadow
+          - Clear sheets: tint 30%, edge 70%; multiply for up to 7 sheets, plain 60% opacity for more, so it stays bright
+          - A titled layer holds 1.5 s, crossfades in 350 ms; big moves take 1 s, slow at both ends
+Swaps:    the sans is read as Inter Display, set in Inter Tight; the serif wordmark face is not identified, Newsreader stands in
+Avoid:    basemap clutter (roads, place names), dark ground, muted data colours, more than 1 title at a time, shadows on flat maps
+Read by eye: font names, weights, tracking, sheet opacity. Colours were picked from frames, timing counted at 8 fps.
+-->
+
+<template id="source" data-name="Source · frame at 4.5 s" data-w="640" data-h="410">
+  <style>:host { display: block; background: var(--taste-ground); font: 500 13px/18px var(--taste-sans); color: var(--taste-ink-soft); } img { display: block; width: 100%; } p { margin: 0; padding: 14px 20px; }</style>
+  <img src="source.png" alt="The source frame: a county map in three blues on white"><p>1920 × 1080 · launch video on X, 23 December 2026 · reference only</p>
+</template>
+
+<template id="palette" data-name="Palette · white room, grey land, loud data" data-w="700">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 500 13px/18px var(--taste-sans); } .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; outline: 1px solid var(--taste-line); } .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 22px; }
+    .keys i { display: block; width: 22px; height: 22px; margin-bottom: 8px; outline: 1px solid var(--taste-line); } .role { color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip"><div style="flex:69;background:#f9fbfb"></div><div style="flex:9;background:#d7d8de"></div><div style="flex:6;background:#6cc6f8"></div><div style="flex:3;background:#328cfe"></div><div style="flex:2;background:#3140fb"></div><div style="flex:4;background:#fca148"></div><div style="flex:2;background:#f83734"></div><div style="flex:3;background:#5ae39f"></div><div style="flex:1;background:#33c15e"></div><div style="flex:1;background:#a162f9"></div><div style="flex:1;background:#121314"></div></div>
+    <div class="keys">
+      <div><i style="background:#f9fbfb"></i>#f9fbfb<div class="role">ground and water</div></div><div><i style="background:#d7d8de"></i>#d7d8de<div class="role">land, no data</div></div><div><i style="background:#121314"></i>#121314<div class="role">titles</div></div><div><i style="background:#585d6b"></i>#585d6b<div class="role">tagline</div></div><div><i style="background:#6cc6f8"></i>#6cc6f8<div class="role">blue, low</div></div>
+      <div><i style="background:#328cfe"></i>#328cfe<div class="role">blue, mid</div></div><div><i style="background:#3140fb"></i>#3140fb<div class="role">blue, high</div></div><div><i style="background:#fca148"></i>#fca148<div class="role">orange, mid</div></div><div><i style="background:#f83734"></i>#f83734<div class="role">orange, high</div></div><div><i style="background:#5ae39f"></i>#5ae39f<div class="role">green, low</div></div>
+      <div><i style="background:#33c15e"></i>#33c15e<div class="role">green, high</div></div><div><i style="background:#a162f9"></i>#a162f9<div class="role">violet sheet</div></div><div><i style="background:#fdb8e4"></i>#fdb8e4<div class="role">pink sheet</div></div><div><i style="background:#3e5bdf"></i>#3e5bdf<div class="role">block, blue</div></div><div><i style="background:#2aa89b"></i>#2aa89b<div class="role">block, teal</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · one tight sans, one serif for the name" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); } .card { padding: 28px; display: grid; grid-template-columns: 170px 1fr; gap: 10px 24px; align-items: end; } .card + .card { border-top: 1px solid var(--taste-line); }
+    .aa { font-size: 116px; line-height: .85; letter-spacing: -.05em; font-weight: 600; } .set { font-size: 16px; line-height: 24px; color: var(--taste-ink-soft); font-weight: 500; } .use { grid-column: 1 / -1; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--taste-ink-soft); margin-top: 10px; } .serif .aa, .serif .set { font-family: var(--taste-serif); font-weight: 400; letter-spacing: -.02em; }
+  </style>
+  <div class="card"><div class="aa">Aa</div><div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789+</div><div class="use">Inter Tight, in place of Inter Display<br>600 · every title &nbsp;·&nbsp; 500 · the tagline</div></div>
+  <div class="card serif"><div class="aa">Aa</div><div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz</div><div class="use">Newsreader, a stand-in: the source's serif is not identified<br>400 · the name of the product, once, at the end</div></div>
+</template>
+
+<template id="type-scale" data-name="Type scale · name, title, tagline" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); } .row { padding: 20px 28px; border-top: 1px solid var(--taste-line); } .row:first-child { border: 0; } .row span { display: block; white-space: nowrap; } .label { font: 500 12px/16px var(--taste-sans); color: var(--taste-ink-soft); margin-top: 8px; }
+  </style>
+  <div class="row"><span style="font: 400 150px/150px var(--taste-serif); letter-spacing: -.02em">Tidewell</span><div class="label">product name · serif 400 · 150/150 · −0.02em</div></div>
+  <div class="row"><span style="font: 600 72px/78px var(--taste-sans); letter-spacing: -.035em">90 maps, one key.</span><div class="label">closing line · 600 · 72/78 · −0.035em</div></div>
+  <div class="row"><span style="font: 600 66px/72px var(--taste-sans); letter-spacing: -.04em">Night bus routes</span><div class="label">layer title · 600 · 66/72 · −0.04em</div></div>
+  <div class="row"><span style="font: 500 38px/46px var(--taste-sans); letter-spacing: -.02em; color: var(--taste-ink-soft)">Street data for city teams.</span><div class="label">tagline · 500 · 38/46 · −0.02em</div></div>
+</template>
+
+<template id="signature" data-name="Signature · clear map sheets on a spiral" data-w="960" data-h="600">
+  <style>:host { display: block; position: relative; height: 100%; background: var(--taste-ground); } canvas { width: 100%; height: 100%; display: block; } button { position: absolute; right: 16px; bottom: 14px; font: 500 13px var(--taste-sans); color: var(--taste-ink-soft); background: none; border: 0; cursor: pointer; } button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { button { display: none; } }</style>
+  <canvas role="img" aria-label="Dozens of see-through coloured map sheets turning on a rising spiral"></canvas><button type="button">Pause</button>
+</template>
+<script>
+  taste.setup('signature', root => {
+    const c = root.querySelector('canvas'), names = Object.keys(RAMPS), pics = Array.from({ length: 21 }, (_, i) => sheet(RAMPS[names[i * 3 % 7]], i + 2, i % 4 === 2 ? 'lines' : 'cells')), N = 92
+    return loop(root.querySelector('button'), t => {
+      const w = c.clientWidth, h = c.clientHeight, r = 1.5; if (!w) return; if (c.width !== w * r) { c.width = w * r; c.height = h * r }
+      const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.globalAlpha = .6
+      // Colours run in bands: neighbours share a hue, then it changes.
+      const all = Array.from({ length: N }, (_, i) => { const a = i * .235 + t * .22, y = h + 70 - i * 8; return { a, y, z: Math.sin(a), pic: pics[Math.floor(i / 5) % 21] } }).sort((p, q) => p.z - q.z)
+      for (const s of all) { const R = 270; place(x, s.pic, w / 2 + Math.cos(s.a) * R, s.y + s.z * 58, .06 - Math.cos(s.a) * .42, 215 * (1 + s.z * .12), .86) }
+    }, 2)
+  })
+</script>
+
+<template id="ramp-map" data-name="Map · three steps of one hue on grey land" data-w="620" data-h="440">
+  <style>:host { display: grid; grid-template-rows: auto 1fr; justify-items: center; height: 100%; background: var(--taste-ground); } h3 { margin: 26px 0 0; font: 600 34px/38px var(--taste-sans); letter-spacing: -.04em; color: var(--taste-ink); } canvas { width: 520px; height: 330px; }</style>
+  <h3>Bike lanes in use</h3><canvas role="img" aria-label="An invented island in square cells, light to deep blue"></canvas>
+</template>
+<script>taste.setup('ramp-map', root => fitCanvas(root.querySelector('canvas'), (x, w, h) => layer(x, w, h, RAMPS.blue, 7)))</script>
+
+<template id="line-map" data-name="Map · a network in two reds" data-w="460" data-h="320">
+  <style>:host { display: grid; place-items: center; height: 100%; background: var(--taste-ground); } canvas { width: 410px; height: 270px; }</style>
+  <canvas role="img" aria-label="Orange and red lines gathering across grey land"></canvas>
+</template>
+<script>taste.setup('line-map', root => fitCanvas(root.querySelector('canvas'), (x, w, h) => layer(x, w, h, ['#fca148', '#f59442', '#f83734'], 12, 'lines')))</script>
+
+<template id="sheet" data-name="Sheet · tint, edge and overlap" data-w="520" data-h="320">
+  <style>:host { display: block; height: 100%; background: var(--taste-ground); } canvas { width: 100%; height: 100%; display: block; }</style>
+  <canvas role="img" aria-label="Three clear sheets overlapping, their colours multiplying"></canvas>
+</template>
+<script>taste.setup('sheet', root => fitCanvas(root.querySelector('canvas'), (x, w, h) => { x.globalCompositeOperation = 'multiply'; [['violet', 3, .32, .4], ['yellow', 9, .5, .52], ['pink', 5, .68, .62]].forEach(([k, s, a, b], i) => place(x, sheet(RAMPS[k], s, i === 2 ? 'lines' : 'cells'), w * a, h * b, -.16, 250, .9)) }))</script>
+
+<template id="block" data-name="Object · the pile, blue and teal in a soft light" data-w="420" data-h="480">
+  <style>:host { display: block; position: relative; height: 100%; background: linear-gradient(100deg, #f1f5fb, var(--taste-ground) 60%); } canvas { width: 100%; height: 100%; display: block; } button { position: absolute; right: 14px; bottom: 12px; font: 500 13px var(--taste-sans); color: var(--taste-ink-soft); background: none; border: 0; cursor: pointer; } button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { button { display: none; } }</style>
+  <canvas role="img" aria-label="A pile of sheets in uneven bands of blue and teal, twisting and straightening"></canvas><button type="button">Pause</button>
+</template>
+<script>
+  taste.setup('block', root => {
+    const c = root.querySelector('canvas'), N = 150
+    return loop(root.querySelector('button'), t => {
+      const w = c.clientWidth, h = c.clientHeight, r = 2; if (!w) return; if (c.width !== w * r) { c.width = w * r; c.height = h * r }
+      const x = c.getContext('2d'), k = t % 6, tw = k < 1 ? 1 - go(k) : k < 3 ? 0 : k < 4 ? go(k - 3) : 1; x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h)
+      x.save(); x.translate(w * .36, h * .8); x.scale(1, .24); const g = x.createRadialGradient(0, 0, 0, 0, 0, 170); g.addColorStop(0, 'rgb(80 90 105 / .38)'); g.addColorStop(1, 'rgb(80 90 105 / 0)'); x.fillStyle = g; x.fillRect(-200, -200, 400, 400); x.restore()
+      for (let i = 0; i < N; i++) { const a = .5 + tw * (i / N) * 1.25, u = [Math.cos(a) * 92, Math.sin(a) * 34], v = [-Math.sin(a) * 74, Math.cos(a) * 27], cy = h * .8 - i * 1.95, blue = (i % 12) / 12 < .25 + .6 * i / N; x.beginPath(); x.moveTo(w / 2 - u[0] - v[0], cy - u[1] - v[1]); x.lineTo(w / 2 + u[0] - v[0], cy + u[1] - v[1]); x.lineTo(w / 2 + u[0] + v[0], cy + u[1] + v[1]); x.lineTo(w / 2 - u[0] + v[0], cy - u[1] + v[1]); x.closePath(); x.fillStyle = i > N - 3 ? '#5169e6' : blue ? (i % 2 ? '#3e5bdf' : '#3a55d3') : (i % 2 ? '#2aa89b' : '#279f93'); x.fill() }
+    }, 4.9)
+  })
+</script>
+
+<template id="crossfade" data-name="Motion · one title, one layer, then the next" data-w="560" data-h="420">
+  <style>:host { display: block; position: relative; height: 100%; overflow: hidden; background: var(--taste-ground); text-align: center; } h3 { position: absolute; left: 0; right: 0; top: 24px; margin: 0; font: 600 36px/40px var(--taste-sans); letter-spacing: -.04em; color: var(--taste-ink); } canvas { position: absolute; left: 50px; top: 84px; width: 460px; height: 300px; } button { position: absolute; right: 14px; bottom: 12px; font: 500 13px var(--taste-sans); color: var(--taste-ink-soft); background: none; border: 0; cursor: pointer; } button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { button { display: none; } }</style>
+  <h3></h3><canvas role="img" aria-label="Map layers fading into one another"></canvas><button type="button">Pause</button>
+</template>
+<script>
+  taste.setup('crossfade', root => {
+    const c = root.querySelector('canvas'), h3 = root.querySelector('h3'), L = [['Tree cover', 'green', 21], ['Summer heat', 'orange', 4], ['Late trains', 'violet', 15], ['Tap water', 'teal', 30]], pics = L.map(([, k, s]) => { const p = document.createElement('canvas'); p.width = 920; p.height = 600; layer(p.getContext('2d'), 920, 600, RAMPS[k], s, 'cells', null); return p })
+    c.width = 920; c.height = 600; const x = c.getContext('2d')
+    return loop(root.querySelector('button'), t => {
+      const n = t / 1.85, i = Math.floor(n) % 4, f = Math.max(0, ((n % 1) * 1.85 - 1.5) / .35); x.globalAlpha = 1; x.clearRect(0, 0, 920, 600); x.save(); x.scale(920, 600); x.fillStyle = '#d7d8de'; x.fill(LAND); x.restore()
+      x.globalAlpha = 1 - f; x.drawImage(pics[i], 0, 0); x.globalAlpha = f; x.drawImage(pics[(i + 1) % 4], 0, 0); const k = f < .5 ? i : (i + 1) % 4; if (h3.textContent !== L[k][0]) h3.textContent = L[k][0]; h3.style.opacity = Math.abs(1 - 2 * f)
+    }, .5)
+  })
+</script>
+
+<template id="application" data-name="Application · a layer picker for a phone map" data-w="390" data-h="600">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); } h3 { margin: 0; padding: 32px 0 6px; text-align: center; font: 600 36px/40px var(--taste-sans); letter-spacing: -.04em; } canvas { display: block; width: 350px; height: 236px; margin: 8px auto 14px; }
+    .list { padding: 0 20px; } button { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; width: 100%; padding: 13px 8px; border: 0; border-top: 1px solid var(--taste-line); background: none; font: 600 17px/22px var(--taste-sans); letter-spacing: -.02em; color: inherit; text-align: left; cursor: pointer; transition: background-color .15s; } button:hover { background: #f0f2f5; } button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; } button[aria-pressed=false] { color: var(--taste-ink-soft); } i { display: inline-block; width: 12px; height: 18px; } small { font: 500 14px/20px var(--taste-sans); color: var(--taste-ink-soft); letter-spacing: 0; } @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <h3></h3><canvas role="img" aria-label="The chosen layer on an invented island"></canvas><div class="list"></div>
+</template>
+<script>
+  taste.setup('application', root => {
+    const L = [['Morning cafés', 'orange', 4, '212'], ['Public pools', 'blue', 7, '38'], ['Community gardens', 'green', 21, '97'], ['Live music', 'violet', 15, '64']], c = root.querySelector('canvas'), list = root.querySelector('.list'), h3 = root.querySelector('h3'); let on = 0
+    const paint = () => { const x = c.getContext('2d'); c.width = 700; c.height = 472; layer(x, 700, 472, RAMPS[L[on][1]], L[on][2]); h3.textContent = L[on][0]; [...list.children].forEach((b, i) => b.setAttribute('aria-pressed', i === on)) }
+    L.forEach(([n, k, , q], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${RAMPS[k].map(v => `<i style="background:${v}"></i>`).join('')}</span><span>${n}</span><small>${q}</small>`; b.onclick = () => { on = i; paint() }; list.append(b) }); paint()
+  })
+</script>
+</body>
+</html>
