@@ -1,7 +1,9 @@
-import raw from '../data/orgs.json';
+import real from '../data/orgs.json';
 import { RAMPS } from './looks.js';
 // Which organizations have a logo, and how it sits on its tile. Filled at build time from data/logos.json.
 const LOGOS = __LOGOS__;
+// `npm run dev` can swap in the worst realistic data (?data=worst). The built site drops these lines.
+let raw = real; if (import.meta.env.DEV) { const t = await import('../data/worst.js'); raw = t.pick(); Object.assign(LOGOS, t.logos); }
 export const logoUrl = id => new URL(`logos/${id}.webp`, document.baseURI).href;
 export const REPO = 'https://github.com/OlivierCesar/montreal-startup-map';
 export const TYPES = [

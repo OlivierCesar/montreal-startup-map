@@ -35,6 +35,7 @@ function read() {
 }
 function write(push) {
   const p = LOOK ? ['look=' + LOOK] : [];
+  if (import.meta.env.DEV) { const d = new URLSearchParams(location.search).get('data'); if (d) p.push('data=' + d); }
   if (state.area === 'greater') p.push('area=greater');
   if (state.types.size) p.push('type=' + TYPES.filter(t => state.types.has(t.id)).map(t => t.id).join(','));
   if (state.q) p.push('q=' + encodeURIComponent(state.q));
@@ -411,3 +412,4 @@ createMap($('map'), { free, onType: id => pick(() => { state.types = new Set([id
   g.once('idle', () => { document.documentElement.dataset.ready = '1'; });
   window.__map = g;
 }).catch(err => { console.warn(err); $('fallback').hidden = false; $('tools').hidden = true; setList(true); if (phone.matches) dockSheet.to('full'); $('view').hidden = true; });
+if (import.meta.env.DEV) import('../data/worst.js').then(t => t.bar());
