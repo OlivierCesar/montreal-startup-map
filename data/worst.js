@@ -1,9 +1,9 @@
 // Worst realistic data, for `npm run dev` only: ?data=worst, empty, one or many. Nothing here is a real entry and the built site never loads it.
-// Every value keeps to the rules of scripts/validate.mjs. Where it sets no limit (name, sector, round, address, sources), it is long but believable.
+// Long but believable. The first entry goes past the limits in scripts/validate.mjs on purpose: the design should hold even then.
 import real from './orgs.json';
 const base = { sector: '', round: '', roundDate: '', website: 'https://example.com/', address: '1000 rue Sainte-Catherine Ouest', city: 'Montréal', postal: 'H3B 1A1', zone: 'montreal', precision: 'exact', sources: ['https://example.com/'], checked: '2026-12-23' };
 const LONG = "Centre d'accompagnement et de recherche en entrepreneuriat technologique du Centre-Sud-de-l'Île-de-Montréal";
-const ABOUT = 'Helps founders of every background find a first customer, a mentor, a lab, a grant and an office near downtown.';
+const ABOUT = 'Helps founders of every background find a first customer, a mentor, a lab, a grant or an office downtown.';
 const list = [
   // The first three cards, each with a different problem.
   { name: LONG, type: 'support', about: ABOUT, sector: 'Regulatory technology and compliance automation', round: 'Series C extension and venture debt, US$1,250M', roundDate: '2026-09', address: "1000 rue De La Gauchetière Ouest, tour de la Bourse, 24e étage, bureau 2400-B, porte C", website: 'https://accelerateur-entrepreneuriat-universitaire.quartier-innovation-montreal.example.com/',

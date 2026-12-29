@@ -24,6 +24,10 @@ The map is turned to "Montréal north", the way people in the city read it. The 
 
 Three other designs of the same map: `?look=density`, `?look=mosaic` and `?look=stack`. A switch at the bottom moves between them. They are light only. `src/looks.js` holds the colours of the site and of the three, and `taste/map-layers/index.html` shows the style they follow. With `npm run preview` running, `node scripts/looks-test.mjs` checks them.
 
+## Test it with difficult data
+
+`npm run dev` can swap the real entries for the worst realistic ones: add `?data=worst`, `empty`, `one` or `many` (1,500 entries) to the address, or use the switch above the cards. With it running, `node scripts/worst-test.mjs` checks them. The data is in `data/worst.js`, and the published site never loads it.
+
 ## Run it on your computer
 
 1. Install [Node.js](https://nodejs.org) (version 22 or newer).

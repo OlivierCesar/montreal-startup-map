@@ -11,9 +11,10 @@ export const sizeOf = n => n === 1 ? 34 : n < 6 ? 50 : n < 20 ? 55 : 62;
 export const tileId = (theme, focus = '') => ['case', ['==', ['get', 'n'], 1],
   ['concat', `${theme}|${focus}|`, ['get', 'type'], '|', ['get', 'mono'], '|', ['get', 'id']],
   ['concat', `${theme}|${focus}|n|`, ...TYPES.flatMap((t, i) => [['to-string', ['get', `t${i}`]], i < TYPES.length - 1 ? ',' : '']), '|', ['slice', ['concat', ['get', 'pics'], ['get', 'more']], 0, PICS]]];
-// The logos a group shows, as three digits each: the place of the organization in the list. Fixed width, so the map can cut the list short.
-export const PICS = 9;
-export const picsOf = (g, last) => g.filter(o => o.logo !== null && o.logo.includes('z') === last).slice(0, 3).map(o => String(orgs.indexOf(o)).padStart(3, '0')).join('');
+// The logos a group shows, as four digits each: the place of the organization in the list. Fixed width, so the map can cut the list short.
+export const PICS = 12;
+// Organizations without a logo come last, and show their initials.
+export const picsOf = (g, last) => (last ? [...g.filter(o => o.logo?.includes('z')), ...g.filter(o => o.logo === null)] : g.filter(o => o.logo !== null && !o.logo.includes('z'))).slice(0, 3).map(o => String(orgs.indexOf(o)).padStart(4, '0')).join('');
 // The dark pill behind the name of the open organization. It stretches to fit the text.
 export function drawPill(ratio) {
   const c = document.createElement('canvas'); c.width = 28 * ratio; c.height = 24 * ratio;
@@ -23,11 +24,12 @@ export function drawPill(ratio) {
 }
 // The organizations whose logos a tile shows, and the pictures themselves (null for one that did not load).
 const pictures = new Map();
-const onTile = id => { const [, , type, , rest = ''] = id.split('|'); return type === 'n' ? (rest.match(/\d{3}/g) || []).map(i => orgs[+i]) : [byId.get(rest)].filter(o => o && o.logo !== null); };
+const onTile = id => { const [, , type, , rest = ''] = id.split('|'); return type === 'n' ? (rest.match(/\d{4}/g) || []).map(i => orgs[+i]) : [byId.get(rest)].filter(o => o && o.logo !== null); };
 export function logosOf(id) {
   if (id[0] === 's') return null;
   const all = onTile(id); if (!all.length) return null;
-  return Promise.all(all.map(({ id }) => {
+  return Promise.all(all.map(({ id, logo }) => {
+    if (logo === null) return null;
     if (!pictures.has(id)) { const i = new Image(); i.src = logoUrl(id); pictures.set(id, i.decode().then(() => i, () => null)); }
     return pictures.get(id);
   }));
@@ -65,8 +67,8 @@ export function drawTile(id, ratio, logos) {
   // Two by two: logos first, the count in the last cell. A pair has its count under both.
   const pad = s * .11, gap = s * .055, h = Math.max(4, s * .07), cell = (s - 2 * pad - gap) / 2, tall = cell - h * .4, top = -s / 2 + pad * .9, row = tall + gap;
   members.forEach((o, i) => {
-    const cx = -s / 2 + pad + (i % 2) * (cell + gap) + (cell - tall) / 2, cy = top + (i >> 1) * row, t = typeOf[o.type], logo = logos?.[i], m = o.logo.includes('f') ? 0 : tall * .08;
-    x.save(); x.beginPath(); x.roundRect(cx, cy, tall, tall, tall / 2); x.fillStyle = !logo ? t.color : o.logo.includes('d') ? NIGHT : c.cell; x.fill(); x.clip();
+    const cx = -s / 2 + pad + (i % 2) * (cell + gap) + (cell - tall) / 2, cy = top + (i >> 1) * row, t = typeOf[o.type], logo = logos?.[i], m = o.logo?.includes('f') ? 0 : tall * .08;
+    x.save(); x.beginPath(); x.roundRect(cx, cy, tall, tall, tall / 2); x.fillStyle = !logo ? t.color : o.logo?.includes('d') ? NIGHT : c.cell; x.fill(); x.clip();
     if (logo) x.drawImage(logo, cx + m, cy + m, tall - 2 * m, tall - 2 * m);
     else { x.fillStyle = t.ink; x.font = `600 ${tall * .45}px "${FONT}"`; x.fillText(o.mono, cx + tall / 2, cy + tall * .54); }
     x.restore();

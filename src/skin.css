@@ -22,6 +22,8 @@
   }
   @media (hover: hover) and (pointer: fine) { body:not(.list) .org:not(.sel):hover { background: var(--card); box-shadow: 0 0 0 1.5px var(--ink); } body:not(.list) :is(#view, #clear, #fold):hover, body:not(.list) #pages .icon:not(:disabled):hover { background: var(--wash); } .chip[aria-pressed=true]:hover { background: var(--on); } }
 
+  #pages[hidden] + #fold { margin-left: auto; }
+
   /* The name of the layer */
   #title { position: fixed; z-index: 2; left: 0; right: 0; top: 146px; display: grid; justify-items: center; pointer-events: none; text-align: center; transition: right .3s var(--out); }
   #title > div { grid-area: 1 / 1; animation: name .22s ease-out; } #title h2 { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -.04em; white-space: nowrap; text-wrap: nowrap; }

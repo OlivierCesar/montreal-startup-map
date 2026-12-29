@@ -11,7 +11,9 @@ const ISLE = [[-73.985,45.40],[-73.95,45.475],[-73.87,45.52],[-73.80,45.515],[-7
 const inside = (p, ring) => { let r = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if ((b > p[1]) !== (d > p[1]) && p[0] < (c - a) * (p[1] - b) / (d - b) + a) r = !r; } return r; };
 const errors = [], bad = (o, m) => errors.push(`${o.name || o.id}: ${m}`);
 const seen = { id: new Map(), name: new Map(), site: new Map() };
-const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+// Longer than this does not fit on a card.
+const MOST = { name: 80, sector: 30, round: 40, address: 90 };
 const FIELDS = ['id', 'name', 'type', 'about', 'sector', 'round', 'roundDate', 'website', 'address', 'city', 'postal', 'zone', 'lat', 'lng', 'precision', 'sources', 'checked'];
 for (const o of orgs) {
   for (const f of FIELDS) if (!(f in o)) bad(o, `missing field ${f}`);
@@ -21,6 +23,7 @@ for (const o of orgs) {
   if (!o.about || o.about.length > 110 || !o.about.endsWith('.')) bad(o, 'about: one sentence, 110 characters at most');
   if (/\d/.test((o.about || '').replace(/\b(3D|5G|District 3)\b/g, ''))) bad(o, 'about: no numbers');
   if (['startup', 'company'].includes(o.type) && !o.sector) bad(o, 'company without sector');
+  for (const [f, most] of Object.entries(MOST)) if ((o[f] || '').length > most) bad(o, `${f}: ${most} characters at most`);
   if (!/^https:\/\//.test(o.website)) bad(o, 'website');
   if (!o.sources.length || o.sources.some(s => !/^https:\/\//.test(s))) bad(o, 'needs a source URL');
   if (!/^\d{4}-\d\d-\d\d$/.test(o.checked)) bad(o, 'checked date');

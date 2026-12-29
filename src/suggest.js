@@ -54,5 +54,5 @@ export function pieces(label, text) {
   const q = query(text).trimEnd(), f = fold(label); if (!q || f.length !== label.length) return [[label, false]];
   const on = Array(label.length).fill(false), find = w => { const i = (' ' + f).indexOf(' ' + w); return i < 0 ? f.indexOf(w) : i; };
   for (const w of find(q) < 0 ? q.split(' ') : [q]) { const i = find(w); if (i >= 0) on.fill(true, i, i + w.length); }
-  const out = []; [...label].forEach((c, i) => { const l = out.at(-1); l && l[1] === on[i] ? l[0] += c : out.push([c, on[i]]); }); return out;
+  const out = []; label.split('').forEach((c, i) => { const l = out.at(-1); l && l[1] === on[i] ? l[0] += c : out.push([c, on[i]]); }); return out;
 }

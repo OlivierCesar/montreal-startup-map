@@ -13,6 +13,7 @@ const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.cr
 const phone = matchMedia('(max-width: 759px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const collator = new Intl.Collator('fr-CA', { sensitivity: 'base', numeric: true });
 const sorted = [...orgs].sort((a, b) => collator.compare(a.name, b.name));
+const num = n => n.toLocaleString('en-CA');
 const tint = (e, t) => { e.style.setProperty('--c', t.color); e.style.setProperty('--k', t.ink); return e; };
 
 /* State lives in the address bar, so any view can be shared. */
@@ -76,7 +77,7 @@ function row(o) {
   b.dataset.id = o.id; return b;
 }
 const cards = new Map(orgs.map(o => [o.id, tint(make('li', { className: 'org' }, row(o), make('p', { className: 'about', textContent: o.about }),
-  make('div', { className: 'foot' }, o.round ? make('span', { className: 'round', textContent: `${o.round} · ${month(o.roundDate)}` }) : null,
+  make('div', { className: 'foot' }, o.round ? make('span', { className: 'round' }, make('span', { textContent: o.round }), ` · ${month(o.roundDate)}`) : null,
     Object.assign(out(o.website, 'Visit site', 'site'), { ariaLabel: `Visit the site of ${o.name}` }))), typeOf[o.type])]));
 
 /* "Nearest" means nearest to the middle of the map you see, or downtown before the map is up.
@@ -99,13 +100,13 @@ function update({ push = false, camera = false } = {}) {
   const match = state.by ? o => state.by.ids.has(o.id) : search(state.q), found = sorted.filter(o => match(o)), here = found.filter(o => inArea(o));
   for (const { t, b, n } of chips) {
     const c = here.filter(o => o.type === t.id).length;
-    n.textContent = c; b.setAttribute('aria-pressed', state.types.has(t.id)); b.classList.toggle('zero', !c);
+    n.textContent = num(c); b.setAttribute('aria-pressed', state.types.has(t.id)); b.classList.toggle('zero', !c);
   }
-  all.n.textContent = here.length; all.b.setAttribute('aria-pressed', !state.types.size);
+  all.n.textContent = num(here.length); all.b.setAttribute('aria-pressed', !state.types.size);
   shown = order(here.filter(o => !state.types.size || state.types.has(o.type)));
   place();
   const one = state.types.size === 1 ? TYPES.find(t => state.types.has(t.id)) : null;
-  $('count').replaceChildren(`${shown.length.toLocaleString('en-CA')} ${one ? (shown.length === 1 ? one.short : one.many).toLowerCase() : shown.length === 1 ? 'organization' : 'organizations'}`, make('small', { textContent: ` · ${LABEL[state.sort]}` }));
+  $('count').replaceChildren(`${num(shown.length)} ${one ? (shown.length === 1 ? one.short : one.many).toLowerCase() : shown.length === 1 ? 'organization' : 'organizations'}`, make('small', { textContent: ` · ${LABEL[state.sort]}` }));
   $('clear').hidden = !state.types.size && !state.q && !state.by;
   $('sort').value = state.sort;
   const on = state.types.size, badge = $('more').querySelector('b'); badge.textContent = on; badge.hidden = !on; $('more').setAttribute('aria-label', on ? `Filters, ${on} on` : 'Filters');
@@ -113,7 +114,7 @@ function update({ push = false, camera = false } = {}) {
   const words = state.by ? state.by.label : state.q; if ($('q').value.trim() !== words) $('q').value = words;
   const beyond = found.filter(o => !inArea(o) && (!state.types.size || state.types.has(o.type))).length;
   $('none').hidden = !!shown.length; $('list').hidden = !shown.length;
-  if (!shown.length) $('none').replaceChildren(beyond ? `Nothing on the island. ${beyond} in Greater Montréal. ` : 'No organization matches. Try a shorter word. ',
+  if (!shown.length) $('none').replaceChildren(beyond ? `Nothing on the island. ${beyond} in Greater Montréal. ` : !orgs.length ? 'No organizations here yet. ' : `No organization matches. ${state.q ? 'Try a shorter word' : 'Try fewer filters'}. `,
     beyond ? make('button', { type: 'button', className: 'link', textContent: 'Show Greater Montréal', onclick: () => { state.area = 'greater'; state.view = null; update({ camera: true }); } }) : '');
   document.body.classList.toggle('list', state.list); dressFold();
   $('view').lastElementChild.textContent = state.list ? 'Back to map' : phone.matches ? 'List' : 'List view';
@@ -144,9 +145,10 @@ function setFold(on) {
 
 /* The card strip: which cards are in view, and buttons for people without a trackpad */
 function pages() {
+  $('pages').hidden = !shown.length;
   if (state.list || phone.matches || !shown.length) return;
   const l = $('list'), step = 328, first = Math.min(shown.length, Math.floor((l.scrollLeft + 40) / step) + 1), last = Math.min(shown.length, Math.max(first, Math.floor((l.scrollLeft + l.clientWidth + 40) / step)));
-  $('pos').textContent = `${first}–${last} of ${shown.length}`;
+  $('pos').textContent = `${num(first)}–${num(last)} of ${num(shown.length)}`;
   $('prev').disabled = l.scrollLeft < 4; $('next').disabled = l.scrollLeft + l.clientWidth > l.scrollWidth - 4;
 }
 const slide = d => $('list').scrollBy({ left: d * Math.max(328, Math.floor($('list').clientWidth / 328 - .3) * 328), behavior: still.matches ? 'auto' : 'smooth' });
@@ -225,7 +227,7 @@ function describe(p, places) {
   if (p.n === 1) { const o = byId.get(p.id); return [make('b', { textContent: o.name }), hint(meta(o)), make('p', { textContent: o.about })]; }
   // Everyone in the group, type by type, with a small logo each.
   const at = new Set(places), inside = shown.filter(o => at.has(o.place)).sort((a, b) => typeOf[a.type].i - typeOf[b.type].i || collator.compare(a.name, b.name));
-  const all = TYPES.flatMap(t => { const some = inside.filter(o => o.type === t.id); return some.length ? [tint(make('p', { className: 'dot', textContent: t.label }, make('span', { textContent: some.length })), t), make('ul', {}, ...some.map(o => { const r = row(o); r.tabIndex = -1; r.title = o.name; r.lastChild.remove(); return make('li', {}, r); }))] : []; });
+  const all = TYPES.flatMap(t => { const some = inside.filter(o => o.type === t.id); return some.length ? [tint(make('p', { className: 'dot', textContent: t.label }, make('span', { textContent: some.length })), t), make('ul', {}, ...some.map(o => { const r = row(o); r.tabIndex = -1; r.lastChild.remove(); return make('li', {}, r); }))] : []; });
   return [make('header', {}, make('b', { textContent: p.cluster ? `${p.n} organizations` : p.label }), hint(p.cluster ? 'Click the group to zoom in' : `${p.n} organizations in one building`)), ...all];
 }
 
@@ -286,6 +288,8 @@ addEventListener('pointerdown', e => { if (!$('find').contains(e.target)) hints(
 
 /* Events */
 document.addEventListener('click', e => { const b = e.target.closest('.row'); if (b) openOrg(b.dataset.id, b.closest('#list') ? b : null); });
+// A name that does not fit shows in full when you point at it.
+document.addEventListener('pointerover', e => { const b = e.target.closest?.('.row, .hint-row'), n = b?.querySelector('.name'); if (n) b.title = n.scrollWidth > n.clientWidth ? n.textContent : ''; });
 let hoverId = null;
 $('list').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || current || state.list) return; const id = e.target.closest('.org')?.firstChild.dataset.id ?? null; if (id !== hoverId) { hoverId = id; id ? map?.focus(byId.get(id)) : map?.focus(); } });
 $('list').addEventListener('pointerleave', () => { hoverId = null; if (!current) map?.focus(); });

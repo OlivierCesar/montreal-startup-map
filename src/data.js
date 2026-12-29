@@ -18,9 +18,9 @@ export const TYPES = [
 for (const t of TYPES) { t.color = RAMPS[t.id][1]; if (['vc', 'accelerator', 'company'].includes(t.id)) t.ink = '#121314'; }
 export const typeOf = Object.fromEntries(TYPES.map((t, i) => [t.id, { ...t, i }]));
 export const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
-// Two letters that stand in for a logo: the first letters of two words, or the first two of one.
+// Two letters that stand in for a logo, from letters and digits only, in any alphabet: the first letters of two words, or the first two of one.
 const SKIP = /^(de|du|des|la|le|les|the|of|and|et|l|d|à|a)$/i;
-export const mono = name => { const w = name.split(/[\s\-–.&'’()/+]+/).filter(x => x && !SKIP.test(x)); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || name)[0].toUpperCase() + ((w[0] || name)[1] || '').toLowerCase(); };
+export const mono = name => { const all = name.match(/[\p{L}\p{N}\p{M}]+/gu) || [...name].slice(0, 1), w = all.filter(x => !SKIP.test(x)).map(x => [...x]), one = w[0] || [...all[0]]; return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : one[0].toUpperCase() + (one[1] || '').toLowerCase(); };
 const curl = s => s.replace(/'/g, '’');
 export const orgs = raw.map(o => ({
   ...o, name: curl(o.name), mono: mono(o.name), logo: LOGOS[o.id] ?? null, about: curl(o.about), address: curl(o.address),

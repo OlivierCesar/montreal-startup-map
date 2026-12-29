@@ -13,13 +13,15 @@ import { createStack } from './stack.js';
 
 // Locals call the direction of boulevard Saint-Laurent "north". It is really about 56 degrees west of north.
 export const CITY_NORTH = -56;
-const ISLAND = [[-73.655, 45.470], [-73.535, 45.555]], PINNED = orgs.filter(o => o.place).map(o => [o.lng, o.lat]);
+const ISLAND = [[-73.655, 45.470], [-73.535, 45.555]], PINS = orgs.filter(o => o.place).map(o => [o.lng, o.lat]), PINNED = PINS.length > 1 ? PINS : ISLAND;
 const FONT = 'Inter Tight Variable', PLACES = FONT;
 // The trial looks show plain dots until you are this close, then the logos. The mosaic has no pins at all before that: its patches are the pins.
 const CLOSE = 12.6, icon = (t, f) => LOOK && !f ? ['step', ['zoom'], tileId('s'), CLOSE, tileId(t)] : tileId(t, f);
 // An organization that stands alone gets a smaller pin as you zoom out, so it does not outweigh the ones inside a group.
 const FAR = 9.5, NEAR = 13.2, SMALL = .6;
 export const loneSize = z => SMALL + (1 - SMALL) * Math.min(1, Math.max(0, (z - FAR) / (NEAR - FAR)));
+// The name of the open organization stays clear of the buttons on the right. A very long word may break after 16 letters.
+const labelWidth = () => Math.max(10, Math.min(40, (innerWidth - 152) / 13)), splittable = s => s.replace(/[\p{L}\p{N}]{16}(?=[\p{L}\p{N}]{6})/gu, '$&\u200b');
 const RATIO = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
 
 export async function createMap(el, { onOrg, onPlace, onType, free, onMove, describe, view, area, pad, theme }) {
@@ -54,7 +56,7 @@ export async function createMap(el, { onOrg, onPlace, onType, free, onMove, desc
   loaded = true;
 
   const frame = () => { const out = map.getZoom() < wide.zoom + .02; limit = wide = measure(map.getBearing()); map.getSource('fog').setData(fog(wide)); map.jumpTo({ center: out ? wide.center : map.getCenter(), zoom: out ? wide.zoom : map.getZoom() }); };
-  map.getSource('fog').setData(fog(wide)); map.on('resize', frame); map.on('rotateend', frame);
+  map.getSource('fog').setData(fog(wide)); map.on('resize', frame); map.on('resize', () => map.setLayoutProperty('focus-name', 'text-max-width', labelWidth())); map.on('rotateend', frame);
   // The bottom bar opened or closed: the widest view changes size, so glide to it when you are there.
   const refit = () => {
     map.stop();
@@ -78,7 +80,7 @@ export async function createMap(el, { onOrg, onPlace, onType, free, onMove, desc
     { id: 'orgs', type: 'symbol', source: 'orgs', filter: now, ...(LOOK === 'mosaic' ? { minzoom: CLOSE } : {}), layout: { 'icon-image': icon(t), 'icon-size': ['interpolate', ['linear'], ['zoom'], FAR, ['case', ['==', ['get', 'n'], 1], SMALL, 1], NEAR, 1], 'icon-allow-overlap': true, 'icon-padding': 0, 'symbol-sort-key': ['get', 'n'] } },
     // The chosen organization is drawn again on top, so it stays visible even inside a cluster.
     { id: 'focus', type: 'symbol', source: 'focus', layout: { 'icon-image': tileId(t, 'f'), 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
-    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': 40, 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#FAF9F5' } },
+    { id: 'focus-name', type: 'symbol', source: 'focus', layout: { 'icon-image': 'pill', 'icon-text-fit': 'both', 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': [FONT], 'text-size': 13, 'text-max-width': labelWidth(), 'text-allow-overlap': true, 'text-anchor': 'bottom', 'text-offset': ['step', ['get', 'n'], ['literal', [0, -2.3]], 2, ['literal', [0, -3.1]], 20, ['literal', [0, -3.6]]] }, paint: { 'text-color': '#FAF9F5' } },
   ];
   if (LOOK) map.addSource('spots', { type: 'geojson', data: empty() }), map.addLayer({ id: 'spots', type: 'circle', source: 'spots', maxzoom: CLOSE, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 2.4], 'circle-color': '#fff', 'circle-opacity': LOOK === 'mosaic' ? .95 : 0 } });
   if (LOOK) map.addSource('hot', { type: 'geojson', data: empty() }), map.addLayer({ id: 'hot', type: 'line', source: 'hot', layout: { 'line-join': 'round' }, paint: { 'line-color': '#121314', 'line-width': 2 } }, 'base-water');
@@ -176,7 +178,7 @@ export async function createMap(el, { onOrg, onPlace, onType, free, onMove, desc
   const feature = (place, g) => {
     const t = TYPES.map(() => 0); g.forEach(o => t[typeOf[o.type].i]++);
     return { type: 'Feature', geometry: { type: 'Point', coordinates: [g[0].lng, g[0].lat] },
-      properties: { place, id: g[0].id, type: g[0].type, mono: g[0].mono, pics: picsOf(g, false), more: picsOf(g, true), n: g.length, label: g.length > 1 ? g[0].address.split(',')[0] : g[0].name, ...Object.fromEntries(t.map((v, i) => [`t${i}`, v])) } };
+      properties: { place, id: g[0].id, type: g[0].type, mono: g[0].mono, pics: picsOf(g, false), more: picsOf(g, true), n: g.length, label: g.length > 1 ? g[0].address.split(',')[0] : splittable(g[0].name), ...Object.fromEntries(t.map((v, i) => [`t${i}`, v])) } };
   };
   // Close enough to see the pin by itself, not inside a group.
   const lone = place => tiles.find(t => t.places.length === 1 && t.places[0].key === place);
