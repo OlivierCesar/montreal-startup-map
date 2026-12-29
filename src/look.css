@@ -4,8 +4,6 @@
 @import '@fontsource-variable/geist-mono/wght.css';
 @import '@fontsource-variable/source-serif-4/opsz.css';
 @import '@fontsource-variable/source-serif-4/opsz-italic.css';
-/* The map cannot read a font name with a digit in it, so the serif gets a second name. */
-@font-face { font-family: "Plate Serif"; font-weight: 200 900; font-display: swap; src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations'); }
 :root {
   --ink: #141413; --soft: #3D3D3A; --quiet: #6B6A63; --line: #CCCBC8; --wash: #F0EEE6; --card: #FAF9F5; --ground: #F0EEE6; --accent: #141413; --on: #141413; --on-ink: #FAF9F5;
   --blue: #3A6BD0; --peach: #F5E3C7; --foot: #141413; --lift: 0 0 0 1px var(--line);

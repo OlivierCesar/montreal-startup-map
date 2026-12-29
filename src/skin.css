@@ -1,11 +1,11 @@
-/* The trial looks. White room, one flat grey landmass, colour only in the data. Type is one grotesque at 600 with tight tracking;
-   the serif stays for the name of the site alone. Values from taste/map-layers. */
+/* The design of the site, over look.css. White room, one flat grey landmass, colour only in the data. Type is one grotesque at 600 with tight tracking,
+   the name of the site included. Values from taste/map-layers. */
 @import '@fontsource-variable/inter-tight/wght.css';
 :root[data-look] {
   --ink: #121314; --soft: #40434D; --quiet: #6A6E7B; --line: #E1E4E9; --wash: #F0F2F5; --card: #FFFFFF; --ground: #F9FBFB; --accent: #121314; --on: #121314; --on-ink: #FFFFFF;
   --blue: #3140FB; --peach: #E4EBFF; --foot: #F9FBFB; --serif: "Inter Tight Variable", "Helvetica Neue", Arial, sans-serif; --mono: var(--serif); --lift: 0 0 0 1px var(--line);
   body, .maplibregl-ctrl-attrib { font-family: var(--serif) !important; }
-  h1 { font-family: "Source Serif 4 Variable", Georgia, serif; }
+  h1 { font-weight: 600; letter-spacing: -.03em; } h1 em { font-style: normal; font-weight: inherit; }
   .row .meta, dt, h3, .who p, .round, #tip .hint, #tip.many .dot, #pos, #hints p, .hint-row .side, #dock #count small { font: 500 12.5px/1.4 var(--serif); letter-spacing: 0; text-transform: none; }
   .row .name, #tip b { font-weight: 600; letter-spacing: -.015em; font-size: 16.5px; } .hint-row .name, #tip .row .name { font-size: 14px; letter-spacing: 0; }
   h2 { font-weight: 600; letter-spacing: -.035em; } .lead { font: 400 17px/1.5 var(--serif); }

@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import './look.css';
 import './skin.css';
-import { LOOK, LOOKS, RAMPS, ROOM } from './looks.js';
+import { LOOK, LOOKS, RAMPS } from './looks.js';
 import { orgs, byId, TYPES, typeOf, REPO, month, search, logoUrl } from './data.js';
 import { CITY_NORTH, createMap } from './map.js';
 import { fold, GROUPS, pieces, suggest } from './suggest.js';
@@ -34,7 +34,7 @@ function read() {
   if (o && o.zone === 'greater') state.area = 'greater';
 }
 function write(push) {
-  const p = LOOK ? ['look=' + LOOK] : ROOM ? ['look=room'] : [];
+  const p = LOOK ? ['look=' + LOOK] : [];
   if (state.area === 'greater') p.push('area=greater');
   if (state.types.size) p.push('type=' + TYPES.filter(t => state.types.has(t.id)).map(t => t.id).join(','));
   if (state.q) p.push('q=' + encodeURIComponent(state.q));

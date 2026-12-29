@@ -7,14 +7,14 @@ import { fog, hold, home, lnglat } from './home.js';
 import { groups, LAST } from './groups.js';
 import { MAPS } from './theme.js';
 import { orgs, TYPES, typeOf } from './data.js';
-import { LOOK, ROOM, SKINNED } from './looks.js';
+import { LOOK, ROOM } from './looks.js';
 import { density, fc, mosaic, SHORE } from './veil.js';
 import { createStack } from './stack.js';
 
 // Locals call the direction of boulevard Saint-Laurent "north". It is really about 56 degrees west of north.
 export const CITY_NORTH = -56;
 const ISLAND = [[-73.655, 45.470], [-73.535, 45.555]], PINNED = orgs.filter(o => o.place).map(o => [o.lng, o.lat]);
-const FONT = SKINNED ? 'Inter Tight Variable' : 'Geist Variable', PLACES = SKINNED ? FONT : 'Plate Serif';
+const FONT = 'Inter Tight Variable', PLACES = FONT;
 // The trial looks show plain dots until you are this close, then the logos. The mosaic has no pins at all before that: its patches are the pins.
 const CLOSE = 12.6, icon = (t, f) => LOOK && !f ? ['step', ['zoom'], tileId('s'), CLOSE, tileId(t)] : tileId(t, f);
 // An organization that stands alone gets a smaller pin as you zoom out, so it does not outweigh the ones inside a group.

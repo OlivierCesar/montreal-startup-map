@@ -18,7 +18,7 @@ async function open(q = '', o = {}) {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(10000);
   p.on('console', m => ['error', 'warning'].includes(m.type()) && noise.push(m.text())); p.on('pageerror', e => noise.push(e.message));
   p.on('response', r => r.status() >= 400 && noise.push(`${r.status()} ${r.url()}`)); p.on('request', r => !r.url().startsWith(base) && !/^(blob|data):/.test(r.url()) && noise.push('outside request ' + r.url()));
-  await p.goto(base + (process.env.LOOK ? `?look=${process.env.LOOK}${q.replace('?', '&')}` : q)); await p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 20000 }); return p;
+  await p.goto(base + q); await p.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 20000 }); return p;
 }
 const count = p => p.locator('#count').textContent().then(parseInt);
 const settle = p => p.waitForFunction(() => !window.__map.isMoving());

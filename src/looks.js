@@ -1,11 +1,11 @@
-// Three trial looks, on ?look=density, ?look=mosaic and ?look=stack. Without it the site is unchanged.
+// The design of the site, and three trial looks on ?look=density, ?look=mosaic and ?look=stack.
 // Colours, type and timing come from the taste canvas in taste/map-layers.
 export const LOOKS = { density: 'Density', mosaic: 'Mosaic', stack: 'Stack' };
 const asked = new URLSearchParams(location.search).get('look');
 export const LOOK = Object.hasOwn(LOOKS, asked) ? asked : null;
-// ?look=room is the site as it is, element for element, in the same colours and type as the three.
-export const ROOM = asked === 'room', SKINNED = !!LOOK || ROOM;
-if (SKINNED) document.documentElement.dataset.look = asked;
+// The site itself. index.html already says data-look="room", so the right colours are there at first paint.
+export const ROOM = !LOOK;
+if (LOOK) document.documentElement.dataset.look = LOOK;
 // Three steps per layer: some, more, most. Always in this order, never a smooth gradient.
 export const RAMPS = {
   startup: ['#6CC6F8', '#328CFE', '#3140FB'], company: ['#8ADFD6', '#2AB5A6', '#0B8478'], accelerator: ['#FDCB93', '#FC9A3F', '#EE5B12'], vc: ['#8FEDBE', '#46D98C', '#17A34E'],
