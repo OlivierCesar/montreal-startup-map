@@ -41,6 +41,8 @@ You don't need an account or an API key.
 
 Import the repository in [Vercel](https://vercel.com). `vercel.json` holds the settings. Each push to `main` then checks the data, builds the site and publishes it. If the data check fails, the last good version stays online.
 
+`vercel.json` also holds the security headers. They only allow code, images and data from the site itself. If you change the small script at the top of `index.html`, or load something from another site, update `Content-Security-Policy` there. `npm test` uses the same headers and fails when they block something.
+
 The old GitHub Pages address sends visitors to the Vercel one, with their filters and open card. That page is `redirect/index.html`.
 
 ## Correct or add an organization

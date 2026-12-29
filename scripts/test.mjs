@@ -2,10 +2,12 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { chromium } from 'playwright-core';
 const SUB = '/montreal-startup-map/', TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.gz': 'application/gzip', '.webp': 'image/webp' };
+// The same security headers as the published site, so a rule that blocks something fails a test.
+const SAFE = Object.fromEntries(JSON.parse(fs.readFileSync('vercel.json')).headers.find(h => h.source === '/(.*)').headers.map(h => [h.key, h.value]));
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join('dist', u.slice(SUB.length).replace(/(^|\/)$/, '$1index.html'));
   if (!u.startsWith(SUB) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  r.writeHead(200, { ...SAFE, 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0);
 await new Promise(r => server.once('listening', r));
 const base = `http://localhost:${server.address().port}${SUB}`;

@@ -1,0 +1,7 @@
+# The workflow uses exact versions of its actions. Once a month, Dependabot opens a pull request when a newer one is out.
+# Security fixes for npm packages are switched on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
