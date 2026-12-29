@@ -78,7 +78,7 @@ const themes = async () => {
   await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.ready); eq('the choice is remembered', await look(), 'dark');
   eq('the GitHub icon opens the repo', await p.locator('#code').evaluate(e => [e.href, e.target]), ['https://github.com/OlivierCesar/montreal-startup-map', '_blank']); await p.context().close();
   const d = await open('', { colorScheme: 'dark' }); eq('follows the system: dark', await d.evaluate(() => document.documentElement.dataset.theme), 'dark');
-  const lit = () => d.evaluate(() => [0, 3].map(i => window.__map.getPaintProperty(`cell-1-${i}-2`, 'fill-opacity')[4] > 0)); eq('colour shows for every type', await lit(), [true, true]);
+  const lit = () => d.evaluate(() => [0, 3].map(i => window.__map.getPaintProperty(`cell-${i}`, 'circle-opacity')[4] > 0)); eq('colour shows for every type', await lit(), [true, true]);
   await d.locator('.chip[data-type=vc]').click(); eq('and follows the type filter', await lit(), [false, true]); await d.context().close();
 };
 const mapClicks = async () => {
